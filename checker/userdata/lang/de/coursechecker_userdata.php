@@ -29,11 +29,10 @@ $string['pluginname'] = 'Benutzerdaten Überprüfung';
 $string['pluginname_help'] = 'Überprüft Kursaktivitäten auf verbleibende Nutzerdaten wie Beiträge, Forenbeiträge oder Protokolle.';
 $string['privacy:metadata'] = 'Das Plugin „Benutzerdaten Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
 
-// String spezifisch für die Überprüfung der Benutzerdaten.
+$string['userdata_error'] = 'Es sollten keine Benutzerdaten in der Aktivität {$a} vorhanden sein.';
+$string['userdata_help'] =
+    'Wenn Sie möchten, dass diese Daten in andere Kurse kopiert werden, müssen Sie diese manuell importieren. Hier sind einige nützliche Anleitungen: <a href="https://docs.moodle.org/38/en/Backup_of_user_data" target="_blank">Backup von Benutzerdaten</a> und <a href="https://docs.moodle.org/38/en/Reusing_activities" target="_blank">Wiederverwendung von Aktivitäten</a>.';
 $string['userdata_setting_modules'] = 'Aktivierte Module';
 $string['userdata_setting_modules_help'] =
     'Definieren Sie die erlaubten Module (müssen unter <a href="{$a}" target="_blank">Aktivitäten verwalten</a> aktiviert sein, die Methode reset_userdata in <code>mod/{modname}/lib.php</code> enthalten und von diesem Plugin unterstützt werden), die auf Benutzerdaten überprüft werden sollen.';
-$string['userdata_error'] = 'Es sollten keine Benutzerdaten in der Aktivität {$a} vorhanden sein.';
 $string['userdata_success'] = 'Die Aktivität {$a} enthält keine Benutzerdaten.';
-$string['userdata_help'] =
-    'Wenn Sie möchten, dass diese Daten in andere Kurse kopiert werden, müssen Sie diese manuell importieren. Hier sind einige nützliche Anleitungen: <a href="https://docs.moodle.org/38/en/Backup_of_user_data" target="_blank">Backup von Benutzerdaten</a> und <a href="https://docs.moodle.org/38/en/Reusing_activities" target="_blank">Wiederverwendung von Aktivitäten</a>.';

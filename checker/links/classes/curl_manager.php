@@ -54,7 +54,8 @@ class curl_manager {
     /** @var string Configuration path for the CURL user agent string. */
     const USERAGENT_SETTING = 'coursechecker_links/useragent';
     /** @var string Default user agent string for CURL requests. */
-    const USERAGENT_DEFAULT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    const USERAGENT_DEFAULT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ' .
+        'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
     /** @var int Maximum number of seconds to wait while trying to connect. */
     protected int $connecttimeout;
@@ -202,7 +203,11 @@ class curl_manager {
 
             if (isset($httpresponse['reponse_code']) && (int) $httpresponse['reponse_code'] == 200) {
                 $context = $parseurl + ["url" => $url, "http_code" => "200"];
-                $message = translation_manager::generate("url_code_valid", "coursechecker_links", $context) . " (file_get_contents)";
+                $message = translation_manager::generate(
+                    "url_code_valid",
+                    "coursechecker_links",
+                    $context
+                ) . " (file_get_contents)";
                 $this->check->add_successful($title, $link, $message);
                 return true;
             }
@@ -244,7 +249,7 @@ class curl_manager {
         foreach ($this->ignoreddomains as $entry) {
             $parsed = parse_url($entry, PHP_URL_HOST) ?? $entry;
 
-            // Normalize to lowercase
+            // Normalize to lowercase.
             $parsed = strtolower($parsed);
             $domain = strtolower($domain);
 
@@ -263,7 +268,7 @@ class curl_manager {
      */
     protected function is_ignored_url(string $url) {
         foreach ($this->ignoredurls as $pattern) {
-            // fnmatch erlaubt *, ? und andere Wildcards
+            // Die Funktion fnmatch erlaubt *, ? und andere Wildcards.
             if (fnmatch($pattern, $url)) {
                 return true;
             }

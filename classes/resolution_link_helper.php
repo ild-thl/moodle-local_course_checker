@@ -66,7 +66,11 @@ class resolution_link_helper implements mod_type_interface {
      * @return string The generated URL as a string.
      * @throws coding_exception
      */
-    public static function get_link_to_modedit_or_view_page(string $modname, int $coursemoduleid, ?bool $gotoeditsettingspage = true): string {
+    public static function get_link_to_modedit_or_view_page(
+        string $modname,
+        int $coursemoduleid,
+        ?bool $gotoeditsettingspage = true
+    ): string {
         // We open the edit settings page instead of the mod/view itself.
         if (in_array($modname, self::DIRECT_MOD_NAMES) && $gotoeditsettingspage) {
             $url = new moodle_url('/course/mod.php', [

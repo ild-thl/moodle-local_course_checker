@@ -28,6 +28,6 @@ $string['pluginname'] = 'Quiz Überprüfung';
 $string['pluginname_help'] = 'Dieses Plugin prüft, ob die „Maximale Note“ eines jeden Quiz mit der „Summe der Noten“ übereinstimmt, die den Fragen zugewiesen wurde. Es hilft, Unstimmigkeiten bei der Benotung zu vermeiden und stellt sicher, dass Quizfragen korrekt konfiguriert sind.';
 $string['privacy:metadata'] = 'Das Plugin „Quiz Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
 
+$string['quiz_activity'] = 'Aktivität: {$a->name} ({$a->modname})';
 $string['quiz_grade_sum_error'] = 'Die maximale Bewertung ({$a->grade}) und die Gesamtsumme der Punkte ({$a->sumgrades}) sollten in diesem Quiz identisch sein.';
 $string['quiz_grade_sum_success'] = 'Dieses Quiz ist korrekt konfiguriert.';
-$string['quiz_activity'] = 'Aktivität: {$a->name} ({$a->modname})';

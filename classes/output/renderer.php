@@ -77,14 +77,20 @@ class renderer extends plugin_renderer_base {
                 $renderedresults = [];
                 foreach ($checkresults as $checkresult) {
                     $output = new check_result_output($checkresult);
-                    $renderedresults[$checkresult->get('status')][] = $this->render_from_template("local_course_checker/check_result", $output->export_for_template($this));
+                    $renderedresults[$checkresult->get('status')][] = $this->render_from_template(
+                        "local_course_checker/check_result",
+                        $output->export_for_template($this)
+                    );
                 }
 
                 $inprogress = false;
                 if ($runningadhoc = dbm::planned_adhoc_tasks('\\' . queue_check_task::class, $this->course->id)) {
                     if (
                         array_filter($runningadhoc, fn($item) =>
-                        preg_match('/"checks"\s*:\s*{[^}]*"' . preg_quote($check->get('check_name'), '/') . '"\s*:/', $item->customdata))
+                        preg_match(
+                            '/"checks"\s*:\s*{[^}]*"' . preg_quote($check->get('check_name'), '/') . '"\s*:/',
+                            $item->customdata
+                        ))
                     ) {
                         $inprogress = true;
                     }

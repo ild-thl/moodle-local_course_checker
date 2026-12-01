@@ -25,37 +25,33 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['book_chapter'] = 'Book Chapter: {$a->title}';
+$string['connect_timeout_setting'] = 'cURL connection timeout';
+$string['connect_timeout_setting_desc'] = 'Time to connect to the server.';
+$string['course_summary'] = 'Course summary';
+$string['domain_is_whitelisted'] = 'The domain {$a->host} is whitelisted for {$a->url}';
+$string['domain_whitelist_setting'] = 'Domain whitelist';
+$string['domain_whitelist_setting_desc'] =
+        'This list whitelists the whole domain. Please add one URL per line e.g. <code>https://moodle.org</code>';
+$string['error_code'] =
+        'HTTP Error {$a->http_code} on {$a->url}';
+$string['error_curl'] =
+        'cURL Error {$a->curl_errno} {$a->curl_error} on {$a->url}';
+$string['error_httpsecurity'] =
+        'The given domain {$a} is blacklisted by checking its address and port number against the black/white lists in Moodle HTTP security.';
+$string['error_undefined'] = 'A undefined error with the link occurred';
 $string['pluginname'] = 'Links check';
 $string['pluginname_help'] = 'This plugin scans course content—including summaries, modules, books, wikis, and URLs—for hyperlinks and checks their validity.';
 $string['privacy:metadata'] = 'The links check does not store any personal data. The check results are stored in the course checker plugin.';
 
-// Results.
-$string['course_summary'] = 'Course summary';
-$string['book_chapter'] = 'Book Chapter: {$a->title}';
-$string['wiki_page'] = 'Wiki Page: {$a->title}';
-
-$string['url_code_valid'] =
-        '{$a->url} is valid (Code {$a->http_code})'; // You can get any curl info or pare_url field in $a.
-$string['error_code'] =
-        'HTTP Error {$a->http_code} on {$a->url}'; // You can get any curl info or pare_url field in $a.
-$string['error_curl'] =
-        'cURL Error {$a->curl_errno} {$a->curl_error} on {$a->url}'; // You can get any curl info or pare_url field in $a.
-$string['error_undefined'] = 'A undefined error with the link occurred';
-$string['error_httpsecurity'] =
-        'The given domain {$a} is blacklisted by checking its address and port number against the black/white lists in Moodle HTTP security.';
-$string['domain_is_whitelisted'] = 'The domain {$a->host} is whitelisted for {$a->url}';
-$string['url_is_whitelisted'] = 'The domain {$a->host} is whitelisted for {$a->url}';
-
-// Settings.
 $string['timeout_setting'] = 'cURL timeout';
 $string['timeout_setting_desc'] = 'Time to connect to the server and exchange data.';
-$string['connect_timeout_setting'] = 'cURL connection timeout';
-$string['connect_timeout_setting_desc'] = 'Time to connect to the server.';
-$string['useragent_setting'] = 'User Agent';
-$string['useragent_setting_desc'] = 'User Agents tell a website what browser is being used.';
+$string['url_code_valid'] =
+        '{$a->url} is valid (Code {$a->http_code})';
+$string['url_is_whitelisted'] = 'The domain {$a->host} is whitelisted for {$a->url}';
 $string['url_whitelist_setting'] = 'URL whitelist';
 $string['url_whitelist_setting_desc'] =
         'This list whitelists the url only. Please add one URL per line e.g. <code>https://moodle.org</code>';
-$string['domain_whitelist_setting'] = 'Domain whitelist';
-$string['domain_whitelist_setting_desc'] =
-        'This list whitelists the whole domain. Please add one URL per line e.g. <code>https://moodle.org</code>';
+$string['useragent_setting'] = 'User Agent';
+$string['useragent_setting_desc'] = 'User Agents tell a website what browser is being used.';
+$string['wiki_page'] = 'Wiki Page: {$a->title}';

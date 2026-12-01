@@ -27,6 +27,7 @@ use templatable;
 use core\event\base;
 use core\context;
 use html_writer;
+
 use function fullname;
 
 /**

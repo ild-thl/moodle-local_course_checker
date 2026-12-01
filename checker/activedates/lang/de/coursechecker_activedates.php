@@ -25,14 +25,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Aktive Termine Überprüfung';
-$string['pluginname_help'] = 'Dieses Plugin prüft, ob für einen Kurs sowohl ein Startdatum als auch ein Enddatum definiert ist. Es ist als Teil eines Workflows zur Kursqualitätssicherung konzipiert und stellt sicher, dass alle Kurse klar definierte zeitliche Grenzen haben.';
-$string['privacy:metadata'] = 'Das Plugin „Aktive Termine Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
-// String specific for the activedates checker.
-$string['activedates_setting_modules'] = 'Aktivierte Module';
-$string['activedates_setting_modules_help'] =
-    'Definieren Sie die erlaubten Module  (müssen in <a href="{$a}" target="_blank">Aktivitäten verwalten</a> aktiviert sein), die auf aktive Termine geprüft werden sollen.';
 $string['activedates_noactivedates'] = 'Es sollten keine aktivierten Termine im Abschnitt "Aktivitätsabschluss" vorhanden sein.';
 $string['activedates_noactivedatesinactivity'] =
     'Es sollten keine aktivierten Termine in der Aktivität vom Typ {$a->modtype} vorhanden sein. Überprüfen Sie die folgenden Felder: {$a->adateissetin}';
+$string['activedates_setting_modules'] = 'Aktivierte Module';
+$string['activedates_setting_modules_help'] =
+    'Definieren Sie die erlaubten Module  (müssen in <a href="{$a}" target="_blank">Aktivitäten verwalten</a> aktiviert sein), die auf aktive Termine geprüft werden sollen.';
 $string['activedates_success'] = 'Die Aktivität {$a} ist korrekt konfiguriert.';
+$string['pluginname'] = 'Aktive Termine Überprüfung';
+$string['pluginname_help'] = 'Dieses Plugin prüft, ob für einen Kurs sowohl ein Startdatum als auch ein Enddatum definiert ist. Es ist als Teil eines Workflows zur Kursqualitätssicherung konzipiert und stellt sicher, dass alle Kurse klar definierte zeitliche Grenzen haben.';
+$string['privacy:metadata'] = 'Das Plugin „Aktive Termine Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';

@@ -25,8 +25,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['data_success'] = 'Die Datenbankaktivität ist korrekt konfiguriert und die Felder sind definiert.';
 $string['pluginname'] = 'Datenbank Überprüfung';
 $string['pluginname_help'] = 'Dieses Plugin überprüft alle Datenbankaktivitäten eines Kurses, um sicherzustellen, dass sie mindestens ein definiertes Feld enthalten. Es hilft, unvollständige Konfigurationen zu vermeiden, indem es leere Datenbankmodule kennzeichnet.';
 $string['privacy:metadata'] = 'Das Plugin „Datenbank Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
-// String specific for the data checker.
-$string['data_success'] = 'Die Datenbankaktivität ist korrekt konfiguriert und die Felder sind definiert.';

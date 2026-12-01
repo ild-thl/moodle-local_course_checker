@@ -24,7 +24,6 @@
 
 namespace local_course_checker\task;
 
-
 use coding_exception;
 use core\task\adhoc_task;
 use Exception;

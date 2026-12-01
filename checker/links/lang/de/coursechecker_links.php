@@ -25,31 +25,27 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['book_chapter'] = 'Buchkapitel: {$a->title}';
+$string['connect_timeout_setting'] = 'cURL-Verbindungs-Timeout';
+$string['connect_timeout_setting_desc'] = 'Zeitspanne für die Herstellung der Verbindung zum Server.';
+$string['course_summary'] = 'Kurszusammenfassung';
+$string['domain_is_whitelisted'] = 'Die Domain {$a->host} ist für {$a->url} auf der Whitelist.';
+$string['domain_whitelist_setting'] = 'Domain-Whitelist';
+$string['domain_whitelist_setting_desc'] = 'Diese Liste setzt die gesamte Domain auf die Whitelist. Bitte geben Sie eine URL pro Zeile ein, z. B. <code>https://moodle.org</code>';
+$string['error_code'] = 'HTTP-Fehler {$a->http_code} auf {$a->url}';
+$string['error_curl'] = 'cURL-Fehler {$a->curl_errno} {$a->curl_error} auf {$a->url}';
+$string['error_httpsecurity'] = 'Die angegebene Domain {$a} ist gesperrt, da ihre Adresse und Portnummer mit den Black-/Whitelist-Regeln der Moodle-HTTP-Sicherheitsrichtlinien abgeglichen wurden.';
+$string['error_undefined'] = 'Ein undefinierter Fehler mit dem Link ist aufgetreten.';
 $string['pluginname'] = 'Link Überprüfung';
 $string['pluginname_help'] = 'Dieses Plugin durchsucht Kursinhalte - einschließlich Zusammenfassungen, Module, Bücher, Wikis und URLs - nach Hyperlinks und überprüft deren Gültigkeit.';
 $string['privacy:metadata'] = 'Das Plugin „Link Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
 
-// Ergebnisse.
-$string['course_summary'] = 'Kurszusammenfassung';
-$string['book_chapter'] = 'Buchkapitel: {$a->title}';
-$string['wiki_page'] = 'Wiki-Seite: {$a->title}';
-
-$string['url_code_valid'] = '{$a->url} ist gültig (Code {$a->http_code})'; // You can get any curl info or pare_url field in $a.
-$string['error_code'] = 'HTTP-Fehler {$a->http_code} auf {$a->url}'; // You can get any curl info or pare_url field in $a.
-$string['error_curl'] = 'cURL-Fehler {$a->curl_errno} {$a->curl_error} auf {$a->url}'; // You can get any curl info or pare_url field in $a.
-$string['error_undefined'] = 'Ein undefinierter Fehler mit dem Link ist aufgetreten.';
-$string['error_httpsecurity'] = 'Die angegebene Domain {$a} ist gesperrt, da ihre Adresse und Portnummer mit den Black-/Whitelist-Regeln der Moodle-HTTP-Sicherheitsrichtlinien abgeglichen wurden.';
-$string['domain_is_whitelisted'] = 'Die Domain {$a->host} ist für {$a->url} auf der Whitelist.';
-$string['url_is_whitelisted'] = 'Die Domain {$a->host} ist für {$a->url} auf der Whitelist.';
-
-// Einstellungen.
 $string['timeout_setting'] = 'cURL-Timeout';
 $string['timeout_setting_desc'] = 'Zeitspanne für die Verbindung zum Server und den Datenaustausch.';
-$string['connect_timeout_setting'] = 'cURL-Verbindungs-Timeout';
-$string['connect_timeout_setting_desc'] = 'Zeitspanne für die Herstellung der Verbindung zum Server.';
-$string['useragent_setting'] = 'User-Agent';
-$string['useragent_setting_desc'] = 'Der User-Agent teilt einer Webseite mit, welcher Browser verwendet wird.';
+$string['url_code_valid'] = '{$a->url} ist gültig (Code {$a->http_code})';
+$string['url_is_whitelisted'] = 'Die Domain {$a->host} ist für {$a->url} auf der Whitelist.';
 $string['url_whitelist_setting'] = 'URL-Whitelist';
 $string['url_whitelist_setting_desc'] = 'Diese Liste setzt nur die angegebene URL auf die Whitelist. Bitte geben Sie eine URL pro Zeile ein, z. B. <code>https://moodle.org</code>';
-$string['domain_whitelist_setting'] = 'Domain-Whitelist';
-$string['domain_whitelist_setting_desc'] = 'Diese Liste setzt die gesamte Domain auf die Whitelist. Bitte geben Sie eine URL pro Zeile ein, z. B. <code>https://moodle.org</code>';
+$string['useragent_setting'] = 'User-Agent';
+$string['useragent_setting_desc'] = 'Der User-Agent teilt einer Webseite mit, welcher Browser verwendet wird.';
+$string['wiki_page'] = 'Wiki-Seite: {$a->title}';

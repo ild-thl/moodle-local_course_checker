@@ -25,8 +25,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['data_success'] = 'The database activity is configured correctly and fields are defined';
 $string['pluginname'] = 'Data activity check';
 $string['pluginname_help'] = 'This plugin checks all database activities in a course to ensure they contain at least one defined field. It helps prevent incomplete configurations by flagging empty database modules.';
 $string['privacy:metadata'] = 'The data activity check does not store any personal data. The check results are stored in the course checker plugin.';
-// String specific for the data checker.
-$string['data_success'] = 'The database activity is configured correctly and fields are defined';

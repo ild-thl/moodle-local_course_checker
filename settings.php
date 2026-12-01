@@ -34,7 +34,10 @@ if ($hassiteconfig) {
         get_string('pluginname', 'local_course_checker', null, true)
     ));
 
-    $settings = new admin_settingpage('local_course_checker_settings', get_string('settings_name', 'local_course_checker', null, true));
+    $settings = new admin_settingpage(
+        'local_course_checker_settings',
+        get_string('settings_name', 'local_course_checker', null, true)
+    );
 
     if ($ADMIN->fulltree) {
         $settings->add(new admin_setting_heading(

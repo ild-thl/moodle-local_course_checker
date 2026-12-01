@@ -29,12 +29,10 @@ $string['pluginname'] = 'Label subheadings check';
 $string['pluginname_help'] = 'The Subheading Checker verifies that all label resources in a course follow consistent formatting standards.';
 $string['privacy:metadata'] = 'The label subheadings check does not store any personal data. The check results are stored in the course checker plugin.';
 
-// String specific for the subheadings checker.
-$string['subheadings_wrongfirsthtmltag'] = 'The first html-tag is not a {$a->htmltag}';
-$string['subheadings_iconmissing'] = 'The icon is missing in the first html-tag';
 $string['subheadings_generalerror'] = 'There was a problem executing this check';
-$string['subheadings_success'] = 'This label has a nice subheading and icon';
+$string['subheadings_iconmissing'] = 'The icon is missing in the first html-tag';
 $string['subheadings_labelignored'] = 'This label is ignored due to whitelist in plugin configuration.';
-
 $string['subheadings_setting_whitelist'] = 'Subheading checker strings whitelist';
 $string['subheadings_setting_whitelist_help'] = 'Please add one string per line. Example: "Liebe(r) Modulentwickler".';
+$string['subheadings_success'] = 'This label has a nice subheading and icon';
+$string['subheadings_wrongfirsthtmltag'] = 'The first html-tag is not a {$a->htmltag}';
