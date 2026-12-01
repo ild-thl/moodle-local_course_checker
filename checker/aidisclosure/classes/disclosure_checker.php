@@ -29,14 +29,14 @@ namespace coursechecker_aidisclosure;
  */
 class disclosure_checker {
         /**
-     * Inspect an H5P activity intro for an explicit video AI disclosure.
-     *
-     * Does not confirm that the disclosure is actually visible to learners.
-     *
-     * @param string $intro Activity introduction HTML.
-     * @param bool $showdescription Whether the intro is shown on the course page.
-     * @return string Disclosure status.
-     */
+         * Inspect an H5P activity intro for an explicit video AI disclosure.
+         *
+         * Does not confirm that the disclosure is actually visible to learners.
+         *
+         * @param string $intro Activity introduction HTML.
+         * @param bool $showdescription Whether the intro is shown on the course page.
+         * @return string Disclosure status.
+         */
     public function inspect_external_video_intro(
         string $intro,
         bool $showdescription
@@ -64,18 +64,22 @@ class disclosure_checker {
 
         foreach ($sentences as $sentence) {
             // The statement must explicitly refer to a video.
-            if (!preg_match(
-                '~\b(?:videos?|filme?|clips?|videodatei)\b~iu',
-                $sentence
-            )) {
+            if (
+                !preg_match(
+                    '~\b(?:videos?|filme?|clips?|videodatei)\b~iu',
+                    $sentence
+                )
+            ) {
                 continue;
             }
 
             // Do not assign an image disclosure to the video.
-            if (preg_match(
-                '~\b(?:bild|bilder|foto|fotos|grafik|image|picture)\b~iu',
-                $sentence
-            )) {
+            if (
+                preg_match(
+                    '~\b(?:bild|bilder|foto|fotos|grafik|image|picture)\b~iu',
+                    $sentence
+                )
+            ) {
                 continue;
             }
 
@@ -135,7 +139,8 @@ class disclosure_checker {
         // A positive statement about a video must not be used to label an image.
         // Likewise, a statement about the COURSE cover is not about an H5P image.
         $text = trim(preg_replace(
-            '~\s+~u', ' ',
+            '~\s+~u',
+            ' ',
             html_entity_decode(strip_tags($intro), ENT_QUOTES | ENT_HTML5, 'UTF-8')
         ) ?? '');
         $sentences = preg_split('~(?<=[.!?])\s+~u', $text);
@@ -200,7 +205,7 @@ class disclosure_checker {
      * @return array Status and message.
      */
     public function inspect_h5p_media_image(string $json, string $entryname): array {
-        // AIDISCLOSURE_13B_H5P_MEDIA_20261122
+        // AIDISCLOSURE_13B_H5P_MEDIA_20261122.
         if (strlen($json) > 2 * 1024 * 1024) {
             return ['status' => 'skipped'];
         }
@@ -548,8 +553,10 @@ class disclosure_checker {
                             strtolower($parent->tagName) === 'figure'
                     ) {
                         // Avoid associating one caption with multiple videos.
-                        if ($parent->getElementsByTagName('video')->length === 1 &&
-                                $parent->getElementsByTagName('img')->length === 0) {
+                        if (
+                            $parent->getElementsByTagName('video')->length === 1 &&
+                                $parent->getElementsByTagName('img')->length === 0
+                        ) {
                             foreach ($parent->getElementsByTagName('figcaption') as $caption) {
                                 if (
                                     $this->has_media_disclosure($caption->textContent, 'video') &&
@@ -744,10 +751,12 @@ class disclosure_checker {
             if (!is_array($node)) {
                 return;
             }
-            if (isset($node['path']) && is_string($node['path']) && preg_match(
-                '~\.(?:jpe?g|png|webp|gif|svg|mp4|m4v|mov|webm|ogv)$~iu',
-                $normalize($node['path'])
-            )) {
+            if (
+                isset($node['path']) && is_string($node['path']) && preg_match(
+                    '~\.(?:jpe?g|png|webp|gif|svg|mp4|m4v|mov|webm|ogv)$~iu',
+                    $normalize($node['path'])
+                )
+            ) {
                 $mediacount++;
             }
             foreach ($node as $child) {
@@ -803,7 +812,7 @@ class disclosure_checker {
      * @return bool True if the text explicitly refers to the course cover image.
      */
     private function is_course_cover_reference(string $text): bool {
-        // AIDISCLOSURE_13B_COVER_ASSOCIATION_20261122
+        // AIDISCLOSURE_13B_COVER_ASSOCIATION_20261122.
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return preg_match(
             '~\b(?:Kurs[\s-]*bild|Kurs[\s-]*cover|course[\s-]*(?:image|cover|picture))\b~iu',
@@ -885,22 +894,32 @@ class disclosure_checker {
      * @return bool Whether an appropriately scoped positive declaration exists.
      */
     private function has_media_disclosure(string $text, string $mediatype): bool {
-        $text = trim(preg_replace('~\s+~u', ' ',
-            html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        $text = trim(preg_replace(
+            '~\s+~u',
+            ' ',
+            html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+        ) ?? '');
         $sentences = preg_split('~(?<=[.!?])\s+~u', $text);
         if ($sentences === false) {
             return false;
         }
         foreach ($sentences as $sentence) {
             if ($mediatype === 'img') {
-                if ($this->is_course_cover_reference($sentence) || preg_match(
-                    '~\b(?:videos?|filme?|clips?|videodatei)\b~iu', $sentence
-                )) {
+                if (
+                    $this->is_course_cover_reference($sentence) || preg_match(
+                        '~\b(?:videos?|filme?|clips?|videodatei)\b~iu',
+                        $sentence
+                    )
+                ) {
                     continue;
                 }
-            } else if ($mediatype === 'video' && preg_match(
-                '~\b(?:Bild(?:er(?:n)?|es)?|Fotos?|Grafik(?:en)?|images?|pictures?|photos?|Kurs[\s-]*bild|Hintergrund[\s-]*bild)\b~iu', $sentence
-            )) {
+            } else if (
+                $mediatype === 'video' && preg_match(
+                    '~\b(?:Bild(?:er(?:n)?|es)?|Fotos?|Grafik(?:en)?|images?|pictures?|photos?' .
+                    '|Kurs[\s-]*bild|Hintergrund[\s-]*bild)\b~iu',
+                    $sentence
+                )
+            ) {
                 continue;
             }
             if ($this->has_ai_disclosure($sentence)) {
@@ -953,11 +972,13 @@ class disclosure_checker {
                         }
 
                         // Only accept simple inline formatting.
-                        if (!in_array(
-                            $tag,
-                            ['span', 'strong', 'em', 'b', 'i', 'small', 'br'],
-                            true
-                        )) {
+                        if (
+                            !in_array(
+                                $tag,
+                                ['span', 'strong', 'em', 'b', 'i', 'small', 'br'],
+                                true
+                            )
+                        ) {
                             break;
                         }
                     }

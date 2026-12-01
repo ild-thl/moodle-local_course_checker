@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace coursechecker_aidisclosure;
 
@@ -87,11 +87,16 @@ class location_links {
                 }
                 // The section anchor works for standard course formats and
                 // provides a safe course-level fallback for custom formats.
-                $row['viewurl'] = (new moodle_url('/course/view.php',
-                    ['id' => $courseid], 'section-' . $id))->out(false);
+                $row['viewurl'] = (new moodle_url(
+                    '/course/view.php',
+                    ['id' => $courseid],
+                    'section-' . $id
+                ))->out(false);
                 if ($canedit) {
-                    $row['editurl'] = (new moodle_url('/course/editsection.php',
-                        ['id' => $id]))->out(false);
+                    $row['editurl'] = (new moodle_url(
+                        '/course/editsection.php',
+                        ['id' => $id]
+                    ))->out(false);
                 }
             } else if ($type === 'module' && isset($cms[$id])) {
                 $cm = $cms[$id];
@@ -157,7 +162,10 @@ class location_links {
                 $validquizquestion = $cm->modname === 'quiz' &&
                     $quizquestionid > 0 && $quizslotid > 0 &&
                     self::is_current_quiz_question(
-                        (int)$cm->instance, $context->id, $quizslotid, $quizquestionid
+                        (int)$cm->instance,
+                        $context->id,
+                        $quizslotid,
+                        $quizquestionid
                     );
                 $canmanagequiz = $cm->modname === 'quiz' &&
                     has_capability('mod/quiz:manage', $context);
@@ -171,20 +179,24 @@ class location_links {
                 }
                 if (has_capability('moodle/course:manageactivities', $context)) {
                     // Default: editing the activity's general configuration.
-                    $row['editurl'] = (new moodle_url('/course/modedit.php',
-                        ['update' => $id, 'return' => 0]))->out(false);
+                    $row['editurl'] = (new moodle_url(
+                        '/course/modedit.php',
+                        ['update' => $id, 'return' => 0]
+                    ))->out(false);
 
                     // Lesson findings belong to an individual content page, not
                     // to the lesson settings. Resolve the stored page ID only if
                     // that page still belongs to the same lesson and the current
                     // viewer has Moodle's dedicated lesson-edit permission.
                     $pageid = (int)($reference['lessonpageid'] ?? 0);
-                    if ($cm->modname === 'lesson' && $pageid > 0 &&
+                    if (
+                        $cm->modname === 'lesson' && $pageid > 0 &&
                             has_capability('mod/lesson:edit', $context) &&
                             $DB->record_exists('lesson_pages', [
                                 'id' => $pageid,
                                 'lessonid' => (int)$cm->instance,
-                            ])) {
+                            ])
+                    ) {
                         $row['editurl'] = (new moodle_url('/mod/lesson/editpage.php', [
                             'id' => $id,
                             'pageid' => $pageid,
@@ -240,7 +252,10 @@ class location_links {
      * @return bool
      */
     private static function is_current_quiz_question(
-        int $quizid, int $contextid, int $slotid, int $questionid
+        int $quizid,
+        int $contextid,
+        int $slotid,
+        int $questionid
     ): bool {
         global $DB;
         if (!$DB->record_exists('quiz_slots', ['id' => $slotid, 'quizid' => $quizid])) {
@@ -259,12 +274,16 @@ class location_links {
             'questionbankentryid' => (int)$reference->questionbankentryid,
         ], 'version DESC');
         foreach ($versions as $version) {
-            if (isset($reference->version) && $reference->version !== null &&
-                    (int)$version->version !== (int)$reference->version) {
+            if (
+                isset($reference->version) && $reference->version !== null &&
+                    (int)$version->version !== (int)$reference->version
+            ) {
                 continue;
             }
-            if ($reference->version === null &&
-                    (string)($version->status ?? 'ready') !== 'ready') {
+            if (
+                $reference->version === null &&
+                    (string)($version->status ?? 'ready') !== 'ready'
+            ) {
                 continue;
             }
             return (int)$version->questionid === $questionid &&

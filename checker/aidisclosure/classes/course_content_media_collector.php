@@ -63,9 +63,18 @@ class course_content_media_collector {
                 $label .= ': ' . $name;
             }
             $this->append_area(
-                $media, $coursecontext->id, 'course', 'section', (int)$section->id,
-                (string)($section->summary ?? ''), $label, 0, (int)$section->id,
-                false, $checkimages, $checkvideos
+                $media,
+                $coursecontext->id,
+                'course',
+                'section',
+                (int)$section->id,
+                (string)($section->summary ?? ''),
+                $label,
+                0,
+                (int)$section->id,
+                false,
+                $checkimages,
+                $checkvideos
             );
         }
 
@@ -93,18 +102,36 @@ class course_content_media_collector {
             // Most Moodle activity descriptions are stored in mod_*/intro/0.
             if (property_exists($record, 'intro')) {
                 $this->append_area(
-                    $media, $context->id, $component, 'intro', 0,
-                    (string)$record->intro, $label . ' / Beschreibung', (int)$cm->id,
-                    0, false, $checkimages, $checkvideos
+                    $media,
+                    $context->id,
+                    $component,
+                    'intro',
+                    0,
+                    (string)$record->intro,
+                    $label . ' / Beschreibung',
+                    (int)$cm->id,
+                    0,
+                    false,
+                    $checkimages,
+                    $checkvideos
                 );
             }
 
-            // mod_page stores the actual page content separately from intro.
+            // The mod_page module stores the actual page content separately from intro.
             if ($modname === 'page' && property_exists($record, 'content')) {
                 $this->append_area(
-                    $media, $context->id, 'mod_page', 'content', 0,
-                    (string)$record->content, $label . ' / Seiteninhalt', (int)$cm->id,
-                    0, false, $checkimages, $checkvideos
+                    $media,
+                    $context->id,
+                    'mod_page',
+                    'content',
+                    0,
+                    (string)$record->content,
+                    $label . ' / Seiteninhalt',
+                    (int)$cm->id,
+                    0,
+                    false,
+                    $checkimages,
+                    $checkvideos
                 );
             }
 
@@ -114,38 +141,86 @@ class course_content_media_collector {
                 foreach ($chapters as $chapter) {
                     $chapterlabel = $label . ' / Buchkapitel: ' . (string)$chapter->title;
                     $this->append_area(
-                        $media, $context->id, 'mod_book', 'chapter', (int)$chapter->id,
-                        (string)$chapter->content, $chapterlabel, (int)$cm->id,
-                        0, false, $checkimages, $checkvideos, 0, (int)$chapter->id
+                        $media,
+                        $context->id,
+                        'mod_book',
+                        'chapter',
+                        (int)$chapter->id,
+                        (string)$chapter->content,
+                        $chapterlabel,
+                        (int)$cm->id,
+                        0,
+                        false,
+                        $checkimages,
+                        $checkvideos,
+                        0,
+                        (int)$chapter->id
                     );
                 }
             }
 
             // Additional instructor-authored content lives outside intro and Page/Book.
             if ($modname === 'lesson') {
-                $this->collect_lesson($media, $record, $context, $label, (int)$cm->id,
-                    $checkimages, $checkvideos);
+                $this->collect_lesson(
+                    $media,
+                    $record,
+                    $context,
+                    $label,
+                    (int)$cm->id,
+                    $checkimages,
+                    $checkvideos
+                );
             }
             if ($modname === 'glossary') {
-                $this->collect_glossary($media, $record, $context, $label, (int)$cm->id,
-                    $checkimages, $checkvideos);
+                $this->collect_glossary(
+                    $media,
+                    $record,
+                    $context,
+                    $label,
+                    (int)$cm->id,
+                    $checkimages,
+                    $checkvideos
+                );
             }
             if ($modname === 'data') {
-                $this->collect_data($media, $record, $context, $label, (int)$cm->id,
-                    $checkimages, $checkvideos);
+                $this->collect_data(
+                    $media,
+                    $record,
+                    $context,
+                    $label,
+                    (int)$cm->id,
+                    $checkimages,
+                    $checkvideos
+                );
             }
             if ($modname === 'quiz') {
-                $this->collect_quiz_questions($media, $record, $context, $label, (int)$cm->id,
-                    $checkimages, $checkvideos);
+                $this->collect_quiz_questions(
+                    $media,
+                    $record,
+                    $context,
+                    $label,
+                    (int)$cm->id,
+                    $checkimages,
+                    $checkvideos
+                );
             }
 
             // Resources and folders may display/download media without any HTML.
             // These get metadata checks, but no invented 'visible' disclosure status.
             if (in_array($modname, ['resource', 'folder'], true)) {
                 $this->append_area(
-                    $media, $context->id, $component, 'content', 0,
-                    '', $label . ' / Dateiinhalt', (int)$cm->id,
-                    0, true, $checkimages, $checkvideos
+                    $media,
+                    $context->id,
+                    $component,
+                    'content',
+                    0,
+                    '',
+                    $label . ' / Dateiinhalt',
+                    (int)$cm->id,
+                    0,
+                    true,
+                    $checkimages,
+                    $checkvideos
                 );
             }
         }
@@ -155,10 +230,24 @@ class course_content_media_collector {
     /**
      * Extract content pages and the separately attached media from a Moodle Lesson.
      * Moodle stores page media in mod_lesson/page_contents/<lesson_pages.id>.
+     *
+     * @param array $media Collected media.
+     * @param stdClass $lesson Lesson record.
+     * @param \context_module $context Module context.
+     * @param string $label Location label.
+     * @param int $cmid Course module ID.
+     * @param bool $checkimages Whether to check images.
+     * @param bool $checkvideos Whether to check videos.
+     * @return void
      */
     private function collect_lesson(
-        array &$media, stdClass $lesson, \context_module $context, string $label, int $cmid,
-        bool $checkimages, bool $checkvideos
+        array &$media,
+        stdClass $lesson,
+        \context_module $context,
+        string $label,
+        int $cmid,
+        bool $checkimages,
+        bool $checkvideos
     ): void {
         global $DB;
         if (!$DB->get_manager()->table_exists('lesson_pages')) {
@@ -167,25 +256,59 @@ class course_content_media_collector {
         $pages = $DB->get_records('lesson_pages', ['lessonid' => (int)$lesson->id], 'id ASC');
         foreach ($pages as $page) {
             $this->append_area(
-                $media, $context->id, 'mod_lesson', 'page_contents', (int)$page->id,
-                (string)($page->contents ?? ''), $label . ' / Lektionsseite: ' . (string)$page->title,
-                $cmid, 0, false, $checkimages, $checkvideos, (int)$page->id
+                $media,
+                $context->id,
+                'mod_lesson',
+                'page_contents',
+                (int)$page->id,
+                (string)($page->contents ?? ''),
+                $label . ' / Lektionsseite: ' . (string)$page->title,
+                $cmid,
+                0,
+                false,
+                $checkimages,
+                $checkvideos,
+                (int)$page->id
             );
         }
         // Lesson mediafile is delivered outside the page editor (no caption inferred).
         $this->append_area(
-            $media, $context->id, 'mod_lesson', 'mediafile', 0,
-            '', $label . ' / Lektions-Mediendatei', $cmid, 0, true, $checkimages, $checkvideos
+            $media,
+            $context->id,
+            'mod_lesson',
+            'mediafile',
+            0,
+            '',
+            $label . ' / Lektions-Mediendatei',
+            $cmid,
+            0,
+            true,
+            $checkimages,
+            $checkvideos
         );
     }
 
     /**
      * Only include staff-authored Glossary entries. Student contributions are
      * intentionally excluded from this course-authoring quality check.
+     *
+     * @param array $media Collected media.
+     * @param stdClass $glossary Glossary record.
+     * @param \context_module $context Module context.
+     * @param string $label Location label.
+     * @param int $cmid Course module ID.
+     * @param bool $checkimages Whether to check images.
+     * @param bool $checkvideos Whether to check videos.
+     * @return void
      */
     private function collect_glossary(
-        array &$media, stdClass $glossary, \context_module $context, string $label, int $cmid,
-        bool $checkimages, bool $checkvideos
+        array &$media,
+        stdClass $glossary,
+        \context_module $context,
+        string $label,
+        int $cmid,
+        bool $checkimages,
+        bool $checkvideos
     ): void {
         global $DB;
         if (!$DB->get_manager()->table_exists('glossary_entries')) {
@@ -198,14 +321,38 @@ class course_content_media_collector {
             }
             $entrylabel = $label . ' / Glossareintrag: ' . (string)($entry->concept ?? $entry->id);
             $this->append_area(
-                $media, $context->id, 'mod_glossary', 'entry', (int)$entry->id,
-                (string)($entry->definition ?? ''), $entrylabel, $cmid, 0, false,
-                $checkimages, $checkvideos, 0, 0, (int)$entry->id
+                $media,
+                $context->id,
+                'mod_glossary',
+                'entry',
+                (int)$entry->id,
+                (string)($entry->definition ?? ''),
+                $entrylabel,
+                $cmid,
+                0,
+                false,
+                $checkimages,
+                $checkvideos,
+                0,
+                0,
+                (int)$entry->id
             );
             $this->append_area(
-                $media, $context->id, 'mod_glossary', 'attachment', (int)$entry->id,
-                '', $entrylabel . ' / Anhang', $cmid, 0, true,
-                $checkimages, $checkvideos, 0, 0, (int)$entry->id
+                $media,
+                $context->id,
+                'mod_glossary',
+                'attachment',
+                (int)$entry->id,
+                '',
+                $entrylabel . ' / Anhang',
+                $cmid,
+                0,
+                true,
+                $checkimages,
+                $checkvideos,
+                0,
+                0,
+                (int)$entry->id
             );
         }
     }
@@ -214,10 +361,24 @@ class course_content_media_collector {
      * Database activity records have one content/file item ID per field value.
      * Image/file fields are media assets; rich text requires an actual reference.
      * Student-created records are not part of the instructor course inventory.
+     *
+     * @param array $media Collected media.
+     * @param stdClass $database Database activity.
+     * @param \context_module $context Module context.
+     * @param string $label Location label.
+     * @param int $cmid Course module ID.
+     * @param bool $checkimages Whether to check images.
+     * @param bool $checkvideos Whether to check videos.
+     * @return void
      */
     private function collect_data(
-        array &$media, stdClass $database, \context_module $context, string $label, int $cmid,
-        bool $checkimages, bool $checkvideos
+        array &$media,
+        stdClass $database,
+        \context_module $context,
+        string $label,
+        int $cmid,
+        bool $checkimages,
+        bool $checkvideos
     ): void {
         global $DB;
         $manager = $DB->get_manager();
@@ -244,12 +405,23 @@ class course_content_media_collector {
                     continue;
                 }
                 $this->append_area(
-                    $media, $context->id, 'mod_data', 'content', (int)$content->id,
+                    $media,
+                    $context->id,
+                    'mod_data',
+                    'content',
+                    (int)$content->id,
                     $isfile ? '' : (string)($content->content ?? ''),
                     $label . ' / Datenbankeintrag ' . (int)$entry->id .
                         ' / Feld: ' . (string)($field->name ?? $field->id),
-                    $cmid, 0, $isfile, $checkimages, $checkvideos,
-                    0, 0, 0, (int)$entry->id
+                    $cmid,
+                    0,
+                    $isfile,
+                    $checkimages,
+                    $checkvideos,
+                    0,
+                    0,
+                    0,
+                    (int)$entry->id
                 );
             }
         }
@@ -259,15 +431,31 @@ class course_content_media_collector {
      * Resolve explicitly referenced, non-random quiz questions through Moodle's
      * versioned question bank. No random pools or unrelated question categories.
      * Question text, feedback and answers use distinct file areas and item IDs.
+     *
+     * @param array $media Collected media.
+     * @param stdClass $quiz Quiz record.
+     * @param \context_module $context Module context.
+     * @param string $label Location label.
+     * @param int $cmid Course module ID.
+     * @param bool $checkimages Whether to check images.
+     * @param bool $checkvideos Whether to check videos.
+     * @return void
      */
     private function collect_quiz_questions(
-        array &$media, stdClass $quiz, \context_module $context, string $label, int $cmid,
-        bool $checkimages, bool $checkvideos
+        array &$media,
+        stdClass $quiz,
+        \context_module $context,
+        string $label,
+        int $cmid,
+        bool $checkimages,
+        bool $checkvideos
     ): void {
         global $DB;
         $manager = $DB->get_manager();
-        foreach (['quiz_slots', 'question_references', 'question_versions',
-                'question_bank_entries', 'question_categories', 'question'] as $table) {
+        foreach (
+            ['quiz_slots', 'question_references', 'question_versions',
+                'question_bank_entries', 'question_categories', 'question'] as $table
+        ) {
             if (!$manager->table_exists($table)) {
                 return;
             }
@@ -289,8 +477,10 @@ class course_content_media_collector {
             ], 'version DESC');
             $selected = null;
             foreach ($versions as $version) {
-                if (isset($reference->version) && $reference->version !== null &&
-                        (int)$version->version !== (int)$reference->version) {
+                if (
+                    isset($reference->version) && $reference->version !== null &&
+                        (int)$version->version !== (int)$reference->version
+                ) {
                     continue;
                 }
                 if ($reference->version === null && (string)($version->status ?? 'ready') !== 'ready') {
@@ -320,20 +510,48 @@ class course_content_media_collector {
             $questioncontextid = (int)$category->contextid;
             foreach (['questiontext' => 'questiontext', 'generalfeedback' => 'generalfeedback'] as $field => $area) {
                 $this->append_area(
-                    $media, $questioncontextid, 'question', $area, (int)$question->id,
-                    (string)($question->$field ?? ''), $questionlabel . ' / ' . $field,
-                    $cmid, 0, false, $checkimages, $checkvideos,
-                    0, 0, 0, 0, (int)$question->id, (int)$slot->id
+                    $media,
+                    $questioncontextid,
+                    'question',
+                    $area,
+                    (int)$question->id,
+                    (string)($question->$field ?? ''),
+                    $questionlabel . ' / ' . $field,
+                    $cmid,
+                    0,
+                    false,
+                    $checkimages,
+                    $checkvideos,
+                    0,
+                    0,
+                    0,
+                    0,
+                    (int)$question->id,
+                    (int)$slot->id
                 );
             }
             if ($manager->table_exists('question_answers')) {
                 $answers = $DB->get_records('question_answers', ['question' => (int)$question->id]);
                 foreach ($answers as $answer) {
                     $this->append_area(
-                        $media, $questioncontextid, 'question', 'answer', (int)$answer->id,
-                        (string)($answer->answer ?? ''), $questionlabel . ' / Antwort',
-                        $cmid, 0, false, $checkimages, $checkvideos,
-                        0, 0, 0, 0, (int)$question->id, (int)$slot->id
+                        $media,
+                        $questioncontextid,
+                        'question',
+                        'answer',
+                        (int)$answer->id,
+                        (string)($answer->answer ?? ''),
+                        $questionlabel . ' / Antwort',
+                        $cmid,
+                        0,
+                        false,
+                        $checkimages,
+                        $checkvideos,
+                        0,
+                        0,
+                        0,
+                        0,
+                        (int)$question->id,
+                        (int)$slot->id
                     );
                 }
             }
@@ -342,6 +560,10 @@ class course_content_media_collector {
 
     /**
      * Staff author test, scoped to the actual module for submitted entries.
+     *
+     * @param int $userid User ID.
+     * @param \context_module $context Module context.
+     * @return bool Whether the user can manage activities.
      */
     private function is_course_author(int $userid, \context_module $context): bool {
         return $userid > 0 && has_capability('moodle/course:manageactivities', $context, $userid);
@@ -362,20 +584,44 @@ class course_content_media_collector {
      * @param bool $includefiles Whether all media in a file-only area are relevant.
      * @param bool $checkimages Image setting.
      * @param bool $checkvideos Video setting.
+     * @param int $lessonpageid Lesson page ID.
+     * @param int $bookchapterid Book chapter ID.
+     * @param int $glossaryentryid Glossary entry ID.
+     * @param int $datarecordid Database record ID.
+     * @param int $quizquestionid Quiz question ID.
+     * @param int $quizslotid Quiz slot ID.
      * @return void
      */
     private function append_area(
-        array &$media, int $contextid, string $component, string $area, int $itemid,
-        string $html, string $label, int $cmid, int $sectionid, bool $includefiles,
-        bool $checkimages, bool $checkvideos, int $lessonpageid = 0, int $bookchapterid = 0,
-        int $glossaryentryid = 0, int $datarecordid = 0,
-        int $quizquestionid = 0, int $quizslotid = 0
+        array &$media,
+        int $contextid,
+        string $component,
+        string $area,
+        int $itemid,
+        string $html,
+        string $label,
+        int $cmid,
+        int $sectionid,
+        bool $includefiles,
+        bool $checkimages,
+        bool $checkvideos,
+        int $lessonpageid = 0,
+        int $bookchapterid = 0,
+        int $glossaryentryid = 0,
+        int $datarecordid = 0,
+        int $quizquestionid = 0,
+        int $quizslotid = 0
     ): void {
         if (!$includefiles && trim($html) === '') {
             return;
         }
         $files = get_file_storage()->get_area_files(
-            $contextid, $component, $area, $itemid, 'filename', false
+            $contextid,
+            $component,
+            $area,
+            $itemid,
+            'filename',
+            false
         );
         foreach ($files as $file) {
             $mimetype = (string)$file->get_mimetype();
@@ -481,8 +727,10 @@ class course_content_media_collector {
         // must not be guessed unless the image/video itself is identified.
         $decoded = rawurldecode(html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $relativepath = ltrim($file->get_filepath(), '/') . $file->get_filename();
-        if (str_contains($decoded, '@@PLUGINFILE@@/' . $relativepath) ||
-                str_contains($decoded, '/' . $relativepath)) {
+        if (
+            str_contains($decoded, '@@PLUGINFILE@@/' . $relativepath) ||
+                str_contains($decoded, '/' . $relativepath)
+        ) {
             return '';
         }
         return null;

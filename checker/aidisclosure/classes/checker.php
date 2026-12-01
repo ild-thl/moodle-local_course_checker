@@ -335,7 +335,7 @@ class checker implements check_plugin_interface {
                     $details
                 );
             } else if (
-                // AIDISCLOSURE_COURSEIMAGE_13B_20261122
+                // AIDISCLOSURE_COURSEIMAGE_13B_20261122.
                 $item['filearea'] === 'overviewfiles' &&
                 str_starts_with($item['mimetype'], 'image/')
             ) {
@@ -411,22 +411,22 @@ class checker implements check_plugin_interface {
         // Report external H5P videos separately.
         global $DB;
 
-        foreach ($externalvideos as $activity)       {
+        foreach ($externalvideos as $activity) {
             $videodisclosure = 'needs_review';
 
             // Only supported H5P activity types are examined.
             if (in_array($activity['modname'], ['hvp', 'h5pactivity'], true)) {
                 $cm = $DB->get_record(
-                          'course_modules',
-                          ['id' => (int)$activity['cmid']],
-                          'id, instance, showdescription'
+                    'course_modules',
+                    ['id' => (int)$activity['cmid']],
+                    'id, instance, showdescription'
                 );
 
                 if ($cm && (int)$cm->showdescription === 1) {
                     $record = $DB->get_record(
-                              $activity['modname'],
-                              ['id' => (int)$cm->instance],
-                              'id, intro'
+                        $activity['modname'],
+                        ['id' => (int)$cm->instance],
+                        'id, intro'
                     );
 
                     if ($record && !empty($record->intro)) {
@@ -510,16 +510,20 @@ class checker implements check_plugin_interface {
             return false;
         }
 
-        if (in_array($status, [
+        if (
+            in_array($status, [
             'unknown', 'unavailable', 'unsupported', 'missing', 'error', 'skipped',
-        ], true)) {
+            ], true)
+        ) {
             return true;
         }
 
         // Conflicting hints: a non-generative declaration and a positive AI notice.
-        if ($status === 'declared_other' && in_array($disclosurestatus, [
+        if (
+            $status === 'declared_other' && in_array($disclosurestatus, [
             'hint_found', 'hint_in_attribute', 'hint_in_activity_intro',
-        ], true)) {
+            ], true)
+        ) {
             return true;
         }
 
@@ -636,11 +640,13 @@ class checker implements check_plugin_interface {
             return get_string('uiapplicabilityai', self::COMPONENT);
         }
 
-        if (in_array(
-            $disclosurestatus,
-            ['hint_found', 'hint_in_attribute', 'hint_in_activity_intro'],
-            true
-        )) {
+        if (
+            in_array(
+                $disclosurestatus,
+                ['hint_found', 'hint_in_attribute', 'hint_in_activity_intro'],
+                true
+            )
+        ) {
             return get_string('uiapplicabilityhint', self::COMPONENT);
         }
 
@@ -808,8 +814,10 @@ class checker implements check_plugin_interface {
                     'deletioninprogress' => 0,
                 ], 'id,showdescription');
 
-                if ($module && !empty($module->showdescription) &&
-                    is_string($hvp->intro) && trim($hvp->intro) !== '') {
+                if (
+                    $module && !empty($module->showdescription) &&
+                    is_string($hvp->intro) && trim($hvp->intro) !== ''
+                ) {
                     $introstatus = $checker->inspect_h5p_activity_intro(
                         $hvp->json_content,
                         $imagepath,
@@ -905,16 +913,20 @@ class checker implements check_plugin_interface {
                             ], 'id,intro');
                             if ($activity && is_string($activity->intro)) {
                                 $introstatus = $checker->inspect_h5p_activity_intro(
-                                    $json, $entryname, $activity->intro
+                                    $json,
+                                    $entryname,
+                                    $activity->intro
                                 );
                                 if ($introstatus === 'hint_in_activity_intro') {
                                     $status = $introstatus;
                                 }
                             }
                         }
+                    // phpcs:disable Generic.CodeAnalysis.EmptyStatement.DetectedCatch
                     } catch (\Throwable $exception) {
                         // An inaccessible activity is not proof of a visible hint.
                     }
+                    // phpcs:enable Generic.CodeAnalysis.EmptyStatement.DetectedCatch
                 }
                 return $status;
             } finally {

@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * LLM client for checking AI-use disclosures in associated text.
@@ -23,8 +23,6 @@
  */
 
 namespace coursechecker_aidisclosure;
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Checks one short media-associated text using a configured academic LLM.
@@ -115,8 +113,10 @@ class llm_disclosure_checker {
         }
 
         $info = $curl->get_info();
-        if ($curl->get_errno() !== 0 || (int)($info['http_code'] ?? 0) !== 200
-                || !is_string($response)) {
+        if (
+            $curl->get_errno() !== 0 || (int)($info['http_code'] ?? 0) !== 200
+                || !is_string($response)
+        ) {
             return null;
         }
 

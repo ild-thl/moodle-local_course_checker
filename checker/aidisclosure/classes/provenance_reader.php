@@ -250,17 +250,29 @@ class provenance_reader {
         }
 
         if ($declaredother) {
-            return $this->result('declared_other', 'Andere Herkunftsart deklariert (nicht verifiziert).',
-                $evidence, $limitations);
+            return $this->result(
+                'declared_other',
+                'Andere Herkunftsart deklariert (nicht verifiziert).',
+                $evidence,
+                $limitations
+            );
         }
 
         if (!$inspected) {
-            return $this->result('unavailable', 'Herkunftsmetadaten nicht vollständig prüfbar.',
-                $evidence, $limitations);
+            return $this->result(
+                'unavailable',
+                'Herkunftsmetadaten nicht vollständig prüfbar.',
+                $evidence,
+                $limitations
+            );
         }
 
-        return $this->result('unknown', 'Keine unterstützte KI-Herkunftsdeklaration gefunden.',
-            $evidence, $limitations);
+        return $this->result(
+            'unknown',
+            'Keine unterstützte KI-Herkunftsdeklaration gefunden.',
+            $evidence,
+            $limitations
+        );
     }
 
     /**
@@ -308,14 +320,16 @@ class provenance_reader {
             }
 
             // Other fields are weak hints: only recognize an explicit AI statement.
-            if (in_array($normalkey, [
+            if (
+                in_array($normalkey, [
                 'usercomment', 'description', 'imagedescription', 'comment',
                 'captionabstract', 'creatortool', 'software', 'title',
-            ], true) && preg_match(
-                '~created\s+with\s+AI|AI[\s-]*generated|generative\s+AI|'
-                . 'KI[\s-]*generiert|mit\s+KI\s+erstellt|erstellt\s+mit\s+KI~iu',
-                $text
-            )) {
+                ], true) && preg_match(
+                    '~created\s+with\s+AI|AI[\s-]*generated|generative\s+AI|'
+                    . 'KI[\s-]*generiert|mit\s+KI\s+erstellt|erstellt\s+mit\s+KI~iu',
+                    $text
+                )
+            ) {
                 $declaredai = true;
                 $evidence[] = $key . ': expliziter KI-Hinweis vorhanden';
             }

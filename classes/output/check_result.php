@@ -107,8 +107,13 @@ class check_result implements renderable, templatable {
             if (strlen($encoded) <= 16000) {
                 $json = base64_decode($encoded, true);
                 $structured = $json === false ? null : json_decode($json, true);
-                if (is_array($structured) && isset($structured['filename'], $structured['metadata'],
-                        $structured['recommendation']) && is_array($structured['locationrefs'] ?? null)) {
+                if (
+                    is_array($structured) && isset(
+                        $structured['filename'],
+                        $structured['metadata'],
+                        $structured['recommendation']
+                    ) && is_array($structured['locationrefs'] ?? null)
+                ) {
                     // AIDISCLOSURE_LOCATION_LOCALISATION_20261121
                     // Human-readable location only: keep stored area IDs and navigation references unchanged.
                     $arealabels = [
@@ -128,7 +133,8 @@ class check_result implements renderable, templatable {
                     $structured['locationlinks'] = [];
                     if (class_exists(\coursechecker_aidisclosure\location_links::class)) {
                         $structured['locationlinks'] = \coursechecker_aidisclosure\location_links::for_report(
-                            $structured['locationrefs'], (int)$this->checkresult->get('check_id')
+                            $structured['locationrefs'],
+                            (int)$this->checkresult->get('check_id')
                         );
                     }
                     $structured['haslocationlinks'] = !empty($structured['locationlinks']);
