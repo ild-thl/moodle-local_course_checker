@@ -98,6 +98,48 @@ class check_result implements renderable, templatable {
                 }
             }
         }
+        // Aidisclosure reports use the same safe structured display technique as CurrentClaims.
+        // Fields are plain text; hyperlinks are resolved only from saved local source IDs.
+        $aidmarker = "\n[[COURSECHECKER_AIDISCLOSURE_V1:";
+        $aidposition = strrpos($rawmessage, $aidmarker);
+        if ($aidposition !== false && str_ends_with($rawmessage, ']]')) {
+            $encoded = substr($rawmessage, $aidposition + strlen($aidmarker), -2);
+            if (strlen($encoded) <= 16000) {
+                $json = base64_decode($encoded, true);
+                $structured = $json === false ? null : json_decode($json, true);
+                if (is_array($structured) && isset($structured['filename'], $structured['metadata'],
+                        $structured['recommendation']) && is_array($structured['locationrefs'] ?? null)) {
+                    // AIDISCLOSURE_LOCATION_LOCALISATION_20261121
+                    // Human-readable location only: keep stored area IDs and navigation references unchanged.
+                    $arealabels = [
+                        'overviewfiles' => get_string('uilocationoverviewfiles', 'coursechecker_aidisclosure'),
+                        'summary' => get_string('uilocationsummary', 'coursechecker_aidisclosure'),
+                        'package' => get_string('uilocationpackage', 'coursechecker_aidisclosure'),
+                        'content' => get_string('uilocationcontent', 'coursechecker_aidisclosure'),
+                        'H5P' => get_string('uilocationh5p', 'coursechecker_aidisclosure'),
+                    ];
+                    $rawlocation = (string)($structured['location'] ?? '');
+                    foreach ($arealabels as $areacode => $arealabel) {
+                        if ($rawlocation === $areacode || str_starts_with($rawlocation, $areacode . ' / ')) {
+                            $structured['location'] = $arealabel . substr($rawlocation, strlen($areacode));
+                            break;
+                        }
+                    }
+                    $structured['locationlinks'] = [];
+                    if (class_exists(\coursechecker_aidisclosure\location_links::class)) {
+                        $structured['locationlinks'] = \coursechecker_aidisclosure\location_links::for_report(
+                            $structured['locationrefs'], (int)$this->checkresult->get('check_id')
+                        );
+                    }
+                    $structured['haslocationlinks'] = !empty($structured['locationlinks']);
+                    $structured['hasevidence'] = !empty($structured['evidence']);
+                    $structured['haslimitations'] = !empty($structured['limitations']);
+                    $structured['hasconfirmation'] = !empty($structured['confirmation']);
+                    $data['aidisclosure'] = $structured;
+                    $data['message'] = translation_manager::resolve(substr($rawmessage, 0, $aidposition));
+                }
+            }
+        }
         $data['link_checker_additional'] = $this->get_link_checker_additional();
 
         switch ($this->checkresult->get('status')) {

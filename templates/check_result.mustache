@@ -109,8 +109,50 @@
             {{/hasdiagnostic}}
         </section>
         {{/currentclaims}}
+        {{#aidisclosure}}
+        <section class="border rounded p-3 mt-2 mb-1 text-body" aria-label="{{labelmedium}}: {{filename}}">
+            <div class="fw-semibold mb-2">{{labelmedium}}: {{filename}} <span class="small text-muted">({{mimetype}})</span></div>
+            <div class="mb-2"><strong>{{labellocation}}:</strong> {{location}}</div>
+            {{#haslocationlinks}}
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    {{#locationlinks}}
+                        {{#viewurl}}
+                            <a class="text-primary text-decoration-underline" href="{{viewurl}}">
+                                <i class="fa fa-external-link me-1" aria-hidden="true"></i>{{viewlabel}}
+                            </a>
+                        {{/viewurl}}
+                        {{#editurl}}
+                            <a class="text-primary text-decoration-underline" href="{{editurl}}">
+                                <i class="fa fa-pencil me-1" aria-hidden="true"></i>{{editlabel}}
+                            </a>
+                        {{/editurl}}
+                    {{/locationlinks}}
+                </div>
+            {{/haslocationlinks}}
+            <div class="mb-2"><strong>{{labelmetadata}}:</strong> {{metadata}}</div>
+            {{#hasevidence}}
+                <div class="mb-2"><strong>{{labelevidence}}:</strong>
+                    <ul class="mb-0 ps-3">{{#evidence}}<li>{{text}}</li>{{/evidence}}</ul>
+                </div>
+            {{/hasevidence}}
+            {{#haslimitations}}
+                <div class="mb-2"><strong>{{labellimitations}}:</strong>
+                    <ul class="mb-0 ps-3">{{#limitations}}<li>{{text}}</li>{{/limitations}}</ul>
+                </div>
+            {{/haslimitations}}
+            <div class="mb-2"><strong>{{labeldisclosure}}:</strong> {{disclosure}}</div>
+            <div class="border rounded p-2 mb-2 bg-light text-body">
+                <strong>{{labelrecommendation}}</strong>
+                <p class="mt-1 mb-0">{{recommendation}}</p>
+            </div>
+            {{#hasconfirmation}}
+                <div class="mb-2"><strong>{{labelconfirmation}}:</strong> {{confirmation}}</div>
+            {{/hasconfirmation}}
+            <div class="small text-muted mt-2"><strong>{{labelnote}}:</strong> {{note}}</div>
+        </section>
+        {{/aidisclosure}}
         {{^currentclaims}}
-        <span class="{{text_class}}">{{message}}</span>
+            {{^aidisclosure}}<span class="{{text_class}}">{{message}}</span>{{/aidisclosure}}
         {{/currentclaims}}
         {{#currentclaimslocationlinks}}
             <div class="small mt-1 text-body">

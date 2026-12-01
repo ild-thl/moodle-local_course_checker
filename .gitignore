@@ -27,3 +27,4 @@
 !checker/terminology/
 !checker/terminology/**
 .DS_Store
+!checker/aidisclosure/
