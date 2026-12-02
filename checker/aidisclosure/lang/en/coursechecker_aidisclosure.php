@@ -79,7 +79,9 @@ $string['metaunknown'] = 'No supported AI provenance statement found.';
 $string['metaunsupported'] = 'Metadata inspection for this file type is not yet implemented.';
 $string['nomedia'] = 'No media were found in the currently supported course areas. Additional areas are not yet implemented.';
 $string['notimplemented'] = 'AI media disclosure checking has not been implemented yet.';
-$string['originconfirmationrequest'] = 'Ask the responsible person to confirm AI involvement, the tool used, and the type of editing.';
+$string['originconfirmationconflict'] = 'Clarify conflicting provenance statements and AI disclosures with the responsible person.';
+$string['originconfirmationdeclaredai'] = 'Verify the reported AI provenance with the responsible person; ask which tool was used and how the media was created or edited.';
+$string['originconfirmationrequest'] = 'Clarify the origin with the responsible person: Was AI used to create or edit the media? If so, ask which tool was used and how the media was edited.';
 $string['pluginname'] = 'AI media disclosure';
 
 

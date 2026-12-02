@@ -79,7 +79,9 @@ $string['metaunknown'] = 'Keine unterstützte KI-Herkunftsangabe gefunden.';
 $string['metaunsupported'] = 'Metadatenprüfung für diesen Dateityp noch nicht implementiert.';
 $string['nomedia'] = 'In den bisher unterstützten Kursbereichen wurden keine Medien gefunden. Weitere Bereiche sind noch nicht implementiert.';
 $string['notimplemented'] = 'Die Prüfung der KI-Medienkennzeichnung ist noch nicht implementiert.';
-$string['originconfirmationrequest'] = 'KI-Herkunft bei der verantwortlichen Person bestätigen lassen; Werkzeug und Art der Bearbeitung erfragen.';
+$string['originconfirmationconflict'] = 'Widersprüchliche Herkunftsangaben und KI-Hinweise mit der verantwortlichen Person klären.';
+$string['originconfirmationdeclaredai'] = 'Die angegebene KI-Herkunft bei der verantwortlichen Person überprüfen; verwendetes Werkzeug und Art der Bearbeitung erfragen.';
+$string['originconfirmationrequest'] = 'Herkunft bei der verantwortlichen Person klären: Wurde KI bei der Erstellung oder Bearbeitung eingesetzt? Falls ja, verwendetes Werkzeug und Art der Bearbeitung erfragen.';
 $string['pluginname'] = 'KI-Medienkennzeichnung';
 
 

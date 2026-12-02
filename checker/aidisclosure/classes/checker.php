@@ -371,8 +371,15 @@ class checker implements check_plugin_interface {
                 $metadataresult['evidence'] ?? []
             );
 
+            $confirmationkey = 'originconfirmationrequest';
+            if ($status === 'declared_ai') {
+                $confirmationkey = 'originconfirmationdeclaredai';
+            } else if ($status === 'declared_other') {
+                $confirmationkey = 'originconfirmationconflict';
+            }
+
             $confirmation = $needsconfirmation
-                ? get_string('originconfirmationrequest', self::COMPONENT)
+                ? get_string($confirmationkey, self::COMPONENT)
                 : '';
             $display = [
                 'filename' => (string)$item['filename'],
