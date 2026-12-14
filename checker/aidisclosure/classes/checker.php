@@ -554,8 +554,10 @@ class checker implements check_plugin_interface {
 
                 $sources = [];
                 foreach ($links as $link) {
-                    if (($link['type'] ?? '') === 'source_candidate' &&
-                            !empty($link['url'])) {
+                    if (
+                        ($link['type'] ?? '') === 'source_candidate' &&
+                            !empty($link['url'])
+                    ) {
                         $sources[$link['url']] = $link['url'];
                     }
                 }
@@ -565,13 +567,14 @@ class checker implements check_plugin_interface {
                     $sourceurl = reset($sources);
                     $storedimage = $storage->get_file_by_id((int)$item['fileid']);
 
-                    if ($storedimage && !$storedimage->is_directory() &&
-                            $storedimage->get_filesize() <= 2097152) {
+                    if (
+                        $storedimage && !$storedimage->is_directory() &&
+                            $storedimage->get_filesize() <= 2097152
+                    ) {
                         $cachekey = $storedimage->get_contenthash() . ':' .
                             hash('sha256', $sourceurl);
 
                         if (!array_key_exists($cachekey, $externalverificationcache)) {
-
                             try {
                                 $externalverificationcache[$cachekey] =
                                     (new source_verifier())->verify(
@@ -643,7 +646,9 @@ class checker implements check_plugin_interface {
                                         self::COMPONENT
                                     ),
                                     'state' => mb_substr(
-                                        trim($associatedtext), 0, 500
+                                        trim($associatedtext),
+                                        0,
+                                        500
                                     ),
                                 ];
 
@@ -654,8 +659,6 @@ class checker implements check_plugin_interface {
                                     ),
                                     'state' => mb_substr($caption, 0, 500),
                                 ];
-
-
                             }
 
                             // Show the source page independently of LLM text comparison.
@@ -673,19 +676,23 @@ class checker implements check_plugin_interface {
                                         self::COMPONENT
                                     ),
                                     'state' => mb_substr(
-                                        (string)$sourceurl, 0, 600
+                                        (string)$sourceurl,
+                                        0,
+                                        600
                                     ),
                                     'externalsourcehref' => (
                                         filter_var($sourceurl, FILTER_VALIDATE_URL) &&
                                         in_array(
                                             strtolower((string)parse_url(
-                                                $sourceurl, PHP_URL_SCHEME
+                                                $sourceurl,
+                                                PHP_URL_SCHEME
                                             )),
                                             ['http', 'https'],
                                             true
                                         ) &&
                                         !empty(parse_url(
-                                            $sourceurl, PHP_URL_HOST
+                                            $sourceurl,
+                                            PHP_URL_HOST
                                         )) &&
                                         parse_url($sourceurl, PHP_URL_USER) === null &&
                                         parse_url($sourceurl, PHP_URL_PASS) === null

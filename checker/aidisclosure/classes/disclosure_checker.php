@@ -28,6 +28,11 @@ namespace coursechecker_aidisclosure;
  * AI disclosure checker for media-related text.
  */
 class disclosure_checker {
+    /**
+     * Whether the AI disclosure assessment was inconclusive.
+     *
+     * @var bool
+     */
     private bool $aiassessmentindeterminate = false;
         /**
          * Inspect an H5P activity intro for an explicit video AI disclosure.
@@ -985,10 +990,12 @@ class disclosure_checker {
         $dom = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
         try {
-            if (!$dom->loadHTML(
-                '<?xml encoding="UTF-8"?>' . $html,
-                LIBXML_NONET
-            )) {
+            if (
+                !$dom->loadHTML(
+                    '<?xml encoding="UTF-8"?>' . $html,
+                    LIBXML_NONET
+                )
+            ) {
                 return [];
             }
         } finally {
@@ -998,14 +1005,18 @@ class disclosure_checker {
 
         $matches = [];
         foreach ($dom->getElementsByTagName('img') as $image) {
-            if (rawurldecode($image->getAttribute('src'))
-                === rawurldecode($expectedsource)) {
+            if (
+                rawurldecode($image->getAttribute('src'))
+                === rawurldecode($expectedsource)
+            ) {
                 $matches[] = $image;
             }
         }
 
-        if (count($matches) !== 1 ||
-            $this->is_statically_hidden($matches[0])) {
+        if (
+            count($matches) !== 1 ||
+            $this->is_statically_hidden($matches[0])
+        ) {
             return [];
         }
 
@@ -1013,12 +1024,16 @@ class disclosure_checker {
         $candidatecontexts = [];
 
         // Figure captions.
-        for ($node = $image->parentNode;
+        for (
+            $node = $image->parentNode;
              $node instanceof \DOMElement;
-             $node = $node->parentNode) {
+             $node = $node->parentNode
+        ) {
             if (strtolower($node->tagName) === 'figure') {
-                if ($node->getElementsByTagName('img')->length !== 1 ||
-                    $node->getElementsByTagName('video')->length !== 0) {
+                if (
+                    $node->getElementsByTagName('img')->length !== 1 ||
+                    $node->getElementsByTagName('video')->length !== 0
+                ) {
                     return [];
                 }
                 $captions = $node->getElementsByTagName('figcaption');
@@ -1030,22 +1045,30 @@ class disclosure_checker {
         }
 
         // Single-image profile cards.
-        for ($node = $image->parentNode;
+        for (
+            $node = $image->parentNode;
              $node instanceof \DOMElement;
-             $node = $node->parentNode) {
-            if (preg_match(
-                '~(?:^|\s)card(?:\s|$)~',
-                $node->getAttribute('class')
-            )) {
-                if ($node->getElementsByTagName('img')->length !== 1 ||
-                    $node->getElementsByTagName('video')->length !== 0) {
+             $node = $node->parentNode
+        ) {
+            if (
+                preg_match(
+                    '~(?:^|\s)card(?:\s|$)~',
+                    $node->getAttribute('class')
+                )
+            ) {
+                if (
+                    $node->getElementsByTagName('img')->length !== 1 ||
+                    $node->getElementsByTagName('video')->length !== 0
+                ) {
                     return [];
                 }
                 foreach ($node->getElementsByTagName('div') as $child) {
-                    if (preg_match(
-                        '~(?:^|\s)card-body(?:\s|$)~',
-                        $child->getAttribute('class')
-                    )) {
+                    if (
+                        preg_match(
+                            '~(?:^|\s)card-body(?:\s|$)~',
+                            $child->getAttribute('class')
+                        )
+                    ) {
                         $candidatecontexts[] = $child;
                     }
                 }
@@ -1056,11 +1079,18 @@ class disclosure_checker {
         // Same paragraph or directly following credit paragraph.
         $container = $image;
         $parent = $image->parentNode;
-        if ($parent instanceof \DOMElement &&
-            in_array(strtolower($parent->tagName),
-                ['p', 'div', 'figure'], true)) {
-            if ($parent->getElementsByTagName('img')->length +
-                $parent->getElementsByTagName('video')->length !== 1) {
+        if (
+            $parent instanceof \DOMElement &&
+            in_array(
+                strtolower($parent->tagName),
+                ['p', 'div', 'figure'],
+                true
+            )
+        ) {
+            if (
+                $parent->getElementsByTagName('img')->length +
+                $parent->getElementsByTagName('video')->length !== 1
+            ) {
                 return [];
             }
             $container = $parent;
@@ -1070,10 +1100,14 @@ class disclosure_checker {
         }
 
         $next = $container->nextSibling;
-        while ($next !== null &&
-               !($next instanceof \DOMElement)) {
-            if ($next instanceof \DOMText &&
-                trim($next->textContent) !== '') {
+        while (
+            $next !== null &&
+               !($next instanceof \DOMElement)
+        ) {
+            if (
+                $next instanceof \DOMText &&
+                trim($next->textContent) !== ''
+            ) {
                 $next = null;
                 break;
             }
@@ -1081,17 +1115,23 @@ class disclosure_checker {
         }
 
         // Support one empty spacer paragraph.
-        if ($next instanceof \DOMElement &&
+        if (
+            $next instanceof \DOMElement &&
             strtolower($next->tagName) === 'p' &&
             trim($this->get_statically_visible_text($next)) === '' &&
             $next->getElementsByTagName('img')->length === 0 &&
             $next->getElementsByTagName('video')->length === 0 &&
-            $next->getElementsByTagName('a')->length === 0) {
+            $next->getElementsByTagName('a')->length === 0
+        ) {
             $next = $next->nextSibling;
-            while ($next !== null &&
-                   !($next instanceof \DOMElement)) {
-                if ($next instanceof \DOMText &&
-                    trim($next->textContent) !== '') {
+            while (
+                $next !== null &&
+                   !($next instanceof \DOMElement)
+            ) {
+                if (
+                    $next instanceof \DOMText &&
+                    trim($next->textContent) !== ''
+                ) {
                     $next = null;
                     break;
                 }
@@ -1099,23 +1139,30 @@ class disclosure_checker {
             }
         }
 
-        if ($next instanceof \DOMElement &&
-            in_array(strtolower($next->tagName),
-                ['p', 'figcaption'], true) &&
+        if (
+            $next instanceof \DOMElement &&
+            in_array(
+                strtolower($next->tagName),
+                ['p', 'figcaption'],
+                true
+            ) &&
             $next->getElementsByTagName('img')->length === 0 &&
-            $next->getElementsByTagName('video')->length === 0) {
+            $next->getElementsByTagName('video')->length === 0
+        ) {
             $candidatecontexts[] = $next;
         }
 
         // Never select links by matching text across the full document.
         $context = null;
-        $normalize = static function(string $value): string {
+        $normalize = static function (string $value): string {
             return trim(preg_replace('~\s+~u', ' ', $value) ?? '');
         };
 
         foreach ($candidatecontexts as $candidate) {
-            if (!($candidate instanceof \DOMElement) ||
-                $this->is_statically_hidden($candidate)) {
+            if (
+                !($candidate instanceof \DOMElement) ||
+                $this->is_statically_hidden($candidate)
+            ) {
                 continue;
             }
 
@@ -1177,11 +1224,13 @@ class disclosure_checker {
             // Prefer a link naming the exact quoted image title.
             // A linked organisation name alone is not an image source.
             $quotedtitle = null;
-            if (preg_match(
-                '~(?:Grafik|Bild|Foto|Abbildung)\s*["„“‘’]([^"„“‘’]+)["„“‘’]~iu',
-                $associatedtext,
-                $titlematch
-            )) {
+            if (
+                preg_match(
+                    '~(?:Grafik|Bild|Foto|Abbildung)\s*["„“‘’]([^"„“‘’]+)["„“‘’]~iu',
+                    $associatedtext,
+                    $titlematch
+                )
+            ) {
                 $quotedtitle = mb_strtolower(
                     $normalize($titlematch[1])
                 );
@@ -1206,6 +1255,13 @@ class disclosure_checker {
         return $result;
     }
 
+    /**
+     * Get text associated with a specific image in HTML.
+     *
+     * @param string $html HTML containing the image.
+     * @param string $expectedsource Expected image source.
+     * @return string|null Associated text, or null if unavailable.
+     */
     public function get_associated_image_text(string $html, string $expectedsource): ?string {
         if (trim($html) === '' || $expectedsource === '') {
             return null;
@@ -1240,8 +1296,11 @@ class disclosure_checker {
         }
 
         $clean = function (\DOMNode $node, int $maxchars = 500): ?string {
-            $text = trim(preg_replace('~\s+~u', ' ',
-                $this->get_statically_visible_text($node)) ?? '');
+            $text = trim(preg_replace(
+                '~\s+~u',
+                ' ',
+                $this->get_statically_visible_text($node)
+            ) ?? '');
             return $text !== '' && mb_strlen($text, 'UTF-8') <= $maxchars ? $text : null;
         };
 
@@ -1337,8 +1396,10 @@ class disclosure_checker {
         // Skip at most one purely empty paragraph before a media credit.
         $skippedspacer = false;
 
-        if ($next instanceof \DOMElement &&
-                strtolower($next->tagName) === 'p') {
+        if (
+            $next instanceof \DOMElement &&
+                strtolower($next->tagName) === 'p'
+        ) {
             $empty = true;
 
             foreach ($next->childNodes as $child) {
@@ -1347,8 +1408,10 @@ class disclosure_checker {
                         $empty = false;
                         break;
                     }
-                } else if (!($child instanceof \DOMElement &&
-                        strtolower($child->tagName) === 'br')) {
+                } else if (
+                    !($child instanceof \DOMElement &&
+                        strtolower($child->tagName) === 'br')
+                ) {
                     $empty = false;
                     break;
                 }
@@ -1359,8 +1422,10 @@ class disclosure_checker {
                 $next = $next->nextSibling;
 
                 while ($next !== null && !($next instanceof \DOMElement)) {
-                    if ($next instanceof \DOMText &&
-                            preg_match('~[^\s\x{00A0}]~u', $next->textContent)) {
+                    if (
+                        $next instanceof \DOMText &&
+                            preg_match('~[^\s\x{00A0}]~u', $next->textContent)
+                    ) {
                         return null;
                     }
                     $next = $next->nextSibling;
@@ -1386,10 +1451,13 @@ class disclosure_checker {
         $text = $clean($next);
 
         if ($skippedspacer) {
-            if ($text === null || !preg_match(
-                '~^(?:Lizenz(?:hinweis)?|Bild(?:nachweis|quelle|rechte)|Foto(?:nachweis)?|Quelle|Urheber(?:in)?|Copyright)\s*:~iu',
-                $text
-            )) {
+            if (
+                $text === null || !preg_match(
+                    '~^(?:Lizenz(?:hinweis)?|Bild(?:nachweis|quelle|rechte)|'
+                    . 'Foto(?:nachweis)?|Quelle|Urheber(?:in)?|Copyright)\s*:~iu',
+                    $text
+                )
+            ) {
                 return null;
             }
         }
@@ -1526,11 +1594,13 @@ class disclosure_checker {
             }
 
             foreach (explode(';', $current->getAttribute('style')) as $rule) {
-                if (!preg_match(
-                    '~^\s*(display|visibility)\s*:\s*(.*?)\s*$~i',
-                    $rule,
-                    $matches
-                )) {
+                if (
+                    !preg_match(
+                        '~^\s*(display|visibility)\s*:\s*(.*?)\s*$~i',
+                        $rule,
+                        $matches
+                    )
+                ) {
                     continue;
                 }
 
@@ -1577,5 +1647,4 @@ class disclosure_checker {
 
         return implode(' ', $parts);
     }
-
 }

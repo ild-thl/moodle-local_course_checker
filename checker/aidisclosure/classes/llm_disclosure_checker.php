@@ -137,8 +137,10 @@ class llm_disclosure_checker {
             'license' => 'unverifiable',
         ];
 
-        if (trim($moodletext) === '' ||
-                trim($externalcaption) === '') {
+        if (
+            trim($moodletext) === '' ||
+                trim($externalcaption) === ''
+        ) {
             return $unknown;
         }
 
@@ -177,8 +179,10 @@ class llm_disclosure_checker {
         foreach (['author', 'license'] as $field) {
             $value = $answer[$field] ?? null;
 
-            if (!is_string($value) ||
-                    !in_array($value, $allowed, true)) {
+            if (
+                !is_string($value) ||
+                    !in_array($value, $allowed, true)
+            ) {
                 return $unknown;
             }
 
@@ -188,6 +192,13 @@ class llm_disclosure_checker {
         return $result;
     }
 
+    /**
+     * Request a structured JSON response from the configured LLM.
+     *
+     * @param string $text Text to evaluate.
+     * @param string $prompt Evaluation prompt.
+     * @return array|null Parsed response, or null if unavailable.
+     */
     private function request_json(string $text, string $prompt): ?array {
         global $CFG;
 

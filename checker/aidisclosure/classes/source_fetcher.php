@@ -2,22 +2,43 @@
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License version 3
-// or later.
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
 //
-// This program is distributed WITHOUT ANY WARRANTY.
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace coursechecker_aidisclosure;
 
 /**
  * Safely fetch bounded HTML source content.
  *
- * @package coursechecker_aidisclosure
+ * @package   coursechecker_aidisclosure
+ * @copyright 2026 Technische Hochschule Lübeck
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class source_fetcher {
+    /**
+     * Maximum downloaded content size in bytes.
+     */
     private const MAX_BYTES = 262144;
+    /**
+     * Connection timeout in seconds.
+     */
     private const CONNECT_TIMEOUT = 5;
+    /**
+     * Total request timeout in seconds.
+     */
     private const TOTAL_TIMEOUT = 12;
+    /**
+     * Maximum number of redirects.
+     */
     private const MAX_REDIRECTS = 3;
 
     /**
@@ -33,10 +54,15 @@ final class source_fetcher {
 
         $parts = parse_url($url);
 
-        if (!is_array($parts) ||
+        if (
+            !is_array($parts) ||
                 !isset($parts['scheme'], $parts['host']) ||
-                !in_array(strtolower($parts['scheme']),
-                    ['http', 'https'], true)) {
+                !in_array(
+                    strtolower($parts['scheme']),
+                    ['http', 'https'],
+                    true
+                )
+        ) {
             return ['status' => 'invalid_url'];
         }
 
@@ -56,7 +82,7 @@ final class source_fetcher {
         // Count all received response bytes, including redirects.
         // Abort the transfer as soon as the limit is exceeded.
         $writer = static function ($handle, string $chunk)
-                use (&$body, &$received, &$toolarge): int {
+ use (&$body, &$received, &$toolarge): int {
             $length = strlen($chunk);
 
             if ($length > self::MAX_BYTES - $received) {
@@ -113,10 +139,12 @@ final class source_fetcher {
             (string)($info['content_type'] ?? '')
         );
 
-        if (!preg_match(
-            '~^(text/html|application/xhtml\+xml)(?:\s*;|$)~',
-            $contenttype
-        )) {
+        if (
+            !preg_match(
+                '~^(text/html|application/xhtml\+xml)(?:\s*;|$)~',
+                $contenttype
+            )
+        ) {
             return ['status' => 'unsupported_content_type'];
         }
 
@@ -144,9 +172,11 @@ final class source_fetcher {
         $url = trim($url);
         $parts = parse_url($url);
 
-        if (!is_array($parts) ||
+        if (
+            !is_array($parts) ||
                 !isset($parts['scheme'], $parts['host']) ||
-                !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+                !in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        ) {
             return ['status' => 'invalid_url'];
         }
 
@@ -163,8 +193,8 @@ final class source_fetcher {
         $received = 0;
         $toolarge = false;
 
-        $writer = static function($handle, string $chunk)
-                use (&$body, &$received, &$toolarge, $maxbytes): int {
+        $writer = static function ($handle, string $chunk)
+ use (&$body, &$received, &$toolarge, $maxbytes): int {
             $length = strlen($chunk);
 
             if ($length > $maxbytes - $received) {
@@ -223,8 +253,10 @@ final class source_fetcher {
 
         $imageinfo = @getimagesizefromstring($body);
 
-        if ($imageinfo === false ||
-                !in_array($imageinfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+        if (
+            $imageinfo === false ||
+                !in_array($imageinfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)
+        ) {
             return ['status' => 'unsupported_content_type'];
         }
 
@@ -237,5 +269,4 @@ final class source_fetcher {
             'height' => $imageinfo[1],
         ];
     }
-
 }

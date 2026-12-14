@@ -2,15 +2,26 @@
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License version 3
-// or later.
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace coursechecker_aidisclosure;
 
 /**
  * Extract evidence associated with an external image source.
  *
- * @package coursechecker_aidisclosure
+ * @package   coursechecker_aidisclosure
+ * @copyright 2026 Technische Hochschule Lübeck
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class source_content_extractor {
     /**
@@ -38,10 +49,12 @@ final class source_content_extractor {
         $previous = libxml_use_internal_errors(true);
 
         try {
-            if (!$dom->loadHTML(
-                '<?xml encoding="UTF-8"?>' . $html,
-                LIBXML_NONET
-            )) {
+            if (
+                !$dom->loadHTML(
+                    '<?xml encoding="UTF-8"?>' . $html,
+                    LIBXML_NONET
+                )
+            ) {
                 return $result;
             }
         } finally {
@@ -69,8 +82,10 @@ final class source_content_extractor {
             if ($nodes !== false && $nodes->length === 1) {
                 $image = $nodes->item(0);
 
-                if ($image instanceof \DOMElement &&
-                    strtolower($image->tagName) === 'img') {
+                if (
+                    $image instanceof \DOMElement &&
+                    strtolower($image->tagName) === 'img'
+                ) {
                     $result['status'] = 'image_identified';
 
                     $result['image_title'] = trim(
@@ -108,14 +123,21 @@ final class source_content_extractor {
                 $href = trim($anchor->getAttribute('href'));
                 $parts = parse_url($href);
 
-                if (!is_array($parts) ||
+                if (
+                    !is_array($parts) ||
                     !isset($parts['scheme'], $parts['host']) ||
                     isset($parts['user']) || isset($parts['pass']) ||
-                    !in_array(strtolower($parts['scheme']),
-                        ['http', 'https'], true) ||
+                    !in_array(
+                        strtolower($parts['scheme']),
+                        ['http', 'https'],
+                        true
+                    ) ||
                     strtolower($parts['host']) !== $sourcehost ||
-                    !preg_match('~\.(?:jpe?g|png)$~i',
-                        (string)($parts['path'] ?? ''))) {
+                    !preg_match(
+                        '~\.(?:jpe?g|png)$~i',
+                        (string)($parts['path'] ?? '')
+                    )
+                ) {
                     continue;
                 }
 
@@ -138,8 +160,10 @@ final class source_content_extractor {
                 $result['image_title'] = trim(
                     $linkedimageelement->getAttribute('alt')
                 );
-            } else if (count($linkedcandidates) >= 2 &&
-                       count($linkedcandidates) <= 4) {
+            } else if (
+                count($linkedcandidates) >= 2 &&
+                       count($linkedcandidates) <= 4
+            ) {
                 $result['status'] = 'image_candidates';
                 $result['image_candidates'] =
                     array_keys($linkedcandidates);
@@ -160,23 +184,30 @@ final class source_content_extractor {
                     $meta->getAttribute('name')
                 ));
 
-                if (!in_array($property, [
+                if (
+                    !in_array($property, [
                     'og:image',
                     'og:image:url',
                     'og:image:secure_url',
                     'twitter:image',
-                ], true)) {
+                    ], true)
+                ) {
                     continue;
                 }
 
                 $candidateurl = trim($meta->getAttribute('content'));
                 $parts = parse_url($candidateurl);
 
-                if (!is_array($parts) ||
+                if (
+                    !is_array($parts) ||
                         !isset($parts['scheme'], $parts['host']) ||
                         isset($parts['user']) || isset($parts['pass']) ||
-                        !in_array(strtolower($parts['scheme']),
-                            ['http', 'https'], true)) {
+                        !in_array(
+                            strtolower($parts['scheme']),
+                            ['http', 'https'],
+                            true
+                        )
+                ) {
                     continue;
                 }
 
@@ -201,8 +232,10 @@ final class source_content_extractor {
 
             foreach ($dom->getElementsByTagName('img') as $candidate) {
                 foreach (['data-orig-file', 'src'] as $attribute) {
-                    if ($candidate->getAttribute($attribute) ===
-                            $result['image_url']) {
+                    if (
+                        $candidate->getAttribute($attribute) ===
+                            $result['image_url']
+                    ) {
                         $matchingimages[] = $candidate;
                         break;
                     }
@@ -211,18 +244,21 @@ final class source_content_extractor {
 
             // The linked original URL may differ from the displayed
             // thumbnail src. Keep their image association.
-            if (count($matchingimages) === 0 &&
-                $linkedimageelement instanceof \DOMElement) {
+            if (
+                count($matchingimages) === 0 &&
+                $linkedimageelement instanceof \DOMElement
+            ) {
                 $matchingimages[] = $linkedimageelement;
             }
 
             if (count($matchingimages) === 1) {
                 $imageelement = $matchingimages[0];
 
-                for ($node = $imageelement->parentNode;
+                for (
+                    $node = $imageelement->parentNode;
                         $node instanceof \DOMElement;
-                        $node = $node->parentNode) {
-
+                        $node = $node->parentNode
+                ) {
                     if (strtolower($node->tagName) !== 'figure') {
                         continue;
                     }
@@ -260,6 +296,10 @@ final class source_content_extractor {
      *
      * Supports native figcaption and WordPress wp-caption-text.
      * The external text is evidence, not proof of legal ownership.
+     *
+     * @param string $html External page HTML.
+     * @param string $imageurl URL of the image.
+     * @return string Associated caption, or an empty string.
      */
     public function caption_for_image(string $html, string $imageurl): string {
         if (trim($html) === '' || strlen($html) > 262144) {
@@ -281,10 +321,12 @@ final class source_content_extractor {
         $previous = libxml_use_internal_errors(true);
 
         try {
-            if (!@$dom->loadHTML(
-                '<?xml encoding="UTF-8"?>' . $html,
-                LIBXML_NONET
-            )) {
+            if (
+                !@$dom->loadHTML(
+                    '<?xml encoding="UTF-8"?>' . $html,
+                    LIBXML_NONET
+                )
+            ) {
                 return '';
             }
         } finally {
@@ -337,8 +379,10 @@ final class source_content_extractor {
                     trim($element->getAttribute('class'))
                 ) . ' ';
 
-                if ($tag === 'figcaption' ||
-                    str_contains($classes, ' wp-caption-text ')) {
+                if (
+                    $tag === 'figcaption' ||
+                    str_contains($classes, ' wp-caption-text ')
+                ) {
                     $captionnodes[] = $element;
                 }
             }
@@ -360,5 +404,4 @@ final class source_content_extractor {
 
         return count($found) === 1 ? $found[0] : '';
     }
-
 }
