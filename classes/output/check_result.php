@@ -140,12 +140,33 @@ class check_result implements renderable, templatable {
                     $structured['haslocationlinks'] = !empty($structured['locationlinks']);
                     $structured['hasevidence'] = !empty($structured['evidence']);
                     $structured['haslimitations'] = !empty($structured['limitations']);
+                    $structured['hasdisclosure'] =
+                        trim((string)($structured['disclosure'] ?? '')) !== '';
+                    $structured['hasrecommendation'] =
+                        trim((string)($structured['recommendation'] ?? '')) !== '';
                     $structured['hasconfirmation'] = !empty($structured['confirmation']);
                     $data['aidisclosure'] = $structured;
                     $data['message'] = translation_manager::resolve(substr($rawmessage, 0, $aidposition));
                 }
             }
         }
+
+        // Structured presentation only for the aidisclosure EXIF notice.
+        $exifmarker = "\n[[COURSECHECKER_AIDISCLOSURE_EXIF_NOTICE_V1]]";
+        if (str_ends_with($rawmessage, $exifmarker)) {
+            $component = 'coursechecker_aidisclosure';
+            $data['aidisclosureexifnotice'] = [
+                'title' => get_string('uiexifnoticetitle', $component),
+                'intro' => get_string('uiexifnoticeintro', $component),
+                'impactlabel' => get_string('uiexifnoticeimpactlabel', $component),
+                'impact' => get_string('uiexifnoticeimpact', $component),
+                'actionlabel' => get_string('uiexifnoticeactionlabel', $component),
+                'action' => get_string('uiexifnoticeaction', $component),
+                'note' => get_string('uiexifnoticenote', $component),
+            ];
+            $data['message'] = '';
+        }
+
         $data['link_checker_additional'] = $this->get_link_checker_additional();
 
         switch ($this->checkresult->get('status')) {

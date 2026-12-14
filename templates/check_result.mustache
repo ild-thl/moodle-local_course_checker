@@ -109,6 +109,25 @@
             {{/hasdiagnostic}}
         </section>
         {{/currentclaims}}
+        {{#aidisclosureexifnotice}}
+        <section class="border rounded p-3 mt-2 mb-3 text-body"
+                 role="note" aria-label="{{title}}">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa fa-info-circle text-warning" aria-hidden="true"></i>
+                <strong>{{title}}</strong>
+            </div>
+            <p class="mb-3">{{intro}}</p>
+            <div class="mb-3">
+                <strong>{{impactlabel}}</strong>
+                <p class="mt-1 mb-0">{{impact}}</p>
+            </div>
+            <div class="mb-3">
+                <strong>{{actionlabel}}</strong>
+                <p class="mt-1 mb-0">{{action}}</p>
+            </div>
+            <div class="small text-muted">{{note}}</div>
+        </section>
+        {{/aidisclosureexifnotice}}
         {{#aidisclosure}}
         <section class="border rounded p-3 mt-2 mb-1 text-body" aria-label="{{labelmedium}}: {{filename}}">
             <div class="fw-semibold mb-2">{{labelmedium}}: {{filename}} <span class="small text-muted">({{mimetype}})</span></div>
@@ -140,19 +159,46 @@
                     <ul class="mb-0 ps-3">{{#limitations}}<li>{{text}}</li>{{/limitations}}</ul>
                 </div>
             {{/haslimitations}}
+            {{#hasdisclosure}}
             <div class="mb-2"><strong>{{labeldisclosure}}:</strong> {{disclosure}}</div>
+            {{/hasdisclosure}}
+            {{#attribution}}
+                <div class="mb-2">
+                    <strong>{{title}}:</strong>
+                    <ul class="mb-0 ps-3">
+                        {{#entries}}
+                            <li>
+                                <strong>{{label}}:</strong>
+                                {{#externalsourcehref}}
+                                    <a href="{{externalsourcehref}}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        {{state}}
+                                    </a>
+                                {{/externalsourcehref}}
+                                {{^externalsourcehref}}
+                                    {{state}}
+                                {{/externalsourcehref}}
+                            </li>
+                        {{/entries}}
+                    </ul>
+                </div>
+            {{/attribution}}
+            {{#hasrecommendation}}
             <div class="border rounded p-2 mb-2 bg-light text-body">
                 <strong>{{labelrecommendation}}</strong>
                 <p class="mt-1 mb-0">{{recommendation}}</p>
             </div>
+            {{/hasrecommendation}}
             {{#hasconfirmation}}
                 <div class="mb-2"><strong>{{labelconfirmation}}:</strong> {{confirmation}}</div>
             {{/hasconfirmation}}
-            <div class="small text-muted mt-2"><strong>{{labelnote}}:</strong> {{note}}</div>
         </section>
         {{/aidisclosure}}
         {{^currentclaims}}
-            {{^aidisclosure}}<span class="{{text_class}}">{{message}}</span>{{/aidisclosure}}
+            {{^aidisclosure}}
+                {{^aidisclosureexifnotice}}<span class="{{text_class}}">{{message}}</span>{{/aidisclosureexifnotice}}
+            {{/aidisclosure}}
         {{/currentclaims}}
         {{#currentclaimslocationlinks}}
             <div class="small mt-1 text-body">

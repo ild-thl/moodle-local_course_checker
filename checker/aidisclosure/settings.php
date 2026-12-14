@@ -53,7 +53,15 @@ if ($hassiteconfig) {
         get_string('metadatapreservationnotice', 'coursechecker_aidisclosure'),
         get_string('metadatapreservationnotice_desc', 'coursechecker_aidisclosure')
     ));
-        // Enable LLM-based disclosure checking.
+        // Optional verification of externally attributed image sources.
+    $settings->add(new admin_setting_configcheckbox(
+        'coursechecker_aidisclosure/verifyexternalsources',
+        get_string('verifyexternalsources', 'coursechecker_aidisclosure'),
+        get_string('verifyexternalsources_desc', 'coursechecker_aidisclosure'),
+        0
+    ));
+
+    // Enable LLM-based disclosure checking.
     $settings->add(new admin_setting_configcheckbox(
         'coursechecker_aidisclosure/llmenabled',
         get_string('llmenabled', 'coursechecker_aidisclosure'),

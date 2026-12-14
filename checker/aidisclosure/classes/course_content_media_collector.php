@@ -747,12 +747,18 @@ class course_content_media_collector {
         if ($candidate === '' || str_starts_with($candidate, 'data:')) {
             return false;
         }
-        $decoded = rawurldecode(html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $path = parse_url($decoded, PHP_URL_PATH);
-        if (!is_string($path)) {
+        // Parse the encoded URL before decoding its path.
+        // Otherwise an encoded '?' in a filename becomes a query separator.
+        $url = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedpath = parse_url($url, PHP_URL_PATH);
+
+        if (!is_string($encodedpath)) {
             return false;
         }
+
+        $path = rawurldecode($encodedpath);
         $relative = ltrim($file->get_filepath(), '/') . $file->get_filename();
+
         return str_ends_with($path, '/' . $relative);
     }
 }

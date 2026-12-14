@@ -88,6 +88,7 @@ class check implements renderable, templatable {
             'result' => $this->renderedresults,
             'check_is_running' => $this->inprogress,
         ];
+
         if (!$this->inprogress) {
             $data['action_url'] = new moodle_url('/local/course_checker/action.php');
             $data['courseid'] = $this->courseid;

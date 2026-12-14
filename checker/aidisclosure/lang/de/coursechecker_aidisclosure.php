@@ -66,8 +66,8 @@ $string['mediawithdisclosure'] = 'Medium: {$a->filename} (Typ: {$a->mimetype}, B
 $string['mediawithmetadata'] = 'Medium: {$a->filename} (Typ: {$a->mimetype}, Bereich: {$a->filearea}). Metadaten: {$a->status} Die KI-Kennzeichnung im Kursinhalt wurde noch nicht geprüft.';
 $string['metadatapreservationnotice'] = 'Hinweis zur Metadatenprüfung (EXIF Remover)';
 $string['metadatapreservationnotice_desc'] = '<p><strong>Wichtig: vor dem Hochladen beachten.</strong> In der getesteten Moodle-Umgebung hat der aktivierte EXIF Remover bei den verwendeten Testdateien auch für die KI-Herkunftsprüfung relevante EXIF-, IPTC-, XMP- und C2PA-Informationen entfernt.</p><p>Sollen die Herkunftsmetadaten erhalten bleiben, muss die betreffende Metadatenbereinigung <strong>bereits vor dem Upload</strong> durch die Moodle-Administration entsprechend angepasst oder für die betroffenen Uploads deaktiviert werden. Alternativ kann die unveränderte Originaldatei außerhalb des bereinigten Uploads geprüft werden. <strong>Eine erst nach dem Upload erfolgte Deaktivierung stellt bereits entfernte Metadaten nicht wieder her.</strong> Bereits bereinigte Medien müssen anhand der unveränderten Originaldatei geprüft oder nach administrativer Freigabe aus dem Original erneut hochgeladen werden.</p><p>Dies erfordert eine Entscheidung der Administration unter Berücksichtigung des Datenschutzes. Der Course Checker deaktiviert keinen EXIF Remover und verändert keine Mediendateien. Fehlende Herkunftsmetadaten beweisen weder KI-Nutzung noch deren Abwesenheit. Eine reine EXIF-Bereinigung entfernt zudem nicht zwangsläufig IPTC- oder C2PA-Daten.</p>';
-$string['metadeclaredai'] = 'KI-Herkunft angegeben, nicht verifiziert.';
-$string['metadeclaredother'] = 'Andere Herkunftsart deklariert (nicht verifiziert).';
+$string['metadeclaredai'] = 'KI-Herkunft angegeben.';
+$string['metadeclaredother'] = 'Andere Herkunftsart deklariert.';
 $string['metadisabled'] = 'Metadatenprüfung ist deaktiviert.';
 $string['metaerror'] = 'Metadaten konnten nicht zuverlässig gelesen werden.';
 $string['metaevidencelabel'] = 'Herkunftsdaten';
@@ -82,13 +82,29 @@ $string['notimplemented'] = 'Die Prüfung der KI-Medienkennzeichnung ist noch ni
 $string['originconfirmationconflict'] = 'Widersprüchliche Herkunftsangaben und KI-Hinweise mit der verantwortlichen Person klären.';
 $string['originconfirmationdeclaredai'] = 'Die angegebene KI-Herkunft bei der verantwortlichen Person überprüfen; verwendetes Werkzeug und Art der Bearbeitung erfragen.';
 $string['originconfirmationrequest'] = 'Herkunft bei der verantwortlichen Person klären: Wurde KI bei der Erstellung oder Bearbeitung eingesetzt? Falls ja, verwendetes Werkzeug und Art der Bearbeitung erfragen.';
-$string['pluginname'] = 'KI-Medienkennzeichnung';
+$string['pluginname'] = 'Medienkennzeichnung';
 
 
 
 $string['uiapplicabilityai'] = 'Rechtlicher Hinweis: Mögliche gesetzliche Kennzeichnungspflichten prüfen lassen.';
 $string['uiapplicabilityhint'] = 'Rechtlicher Hinweis: Mögliche gesetzliche Kennzeichnungspflichten prüfen lassen.';
 $string['uiapplicabilityunknown'] = 'Rechtlicher Hinweis: Nach Klärung der Herkunft mögliche Kennzeichnungspflichten prüfen lassen.';
+$string['uiattributionauthor'] = 'Urheberhinweis';
+$string['uiattributionfound'] = 'Gefunden';
+$string['uiattributionlicense'] = 'Lizenzhinweis';
+$string['uiattributionnotfound'] = 'Nicht erkannt';
+$string['uiattributionrightsnotice'] = 'Rechtevermerk';
+$string['uiattributionsource'] = 'Quellenhinweis';
+$string['uiattributiontitle'] = 'Weitere Medienangaben (LLM-Auswertung)';
+$string['uiattributionunclear'] = 'Unklar';
+$string['uiattributionothertitle'] = 'Weitere Medienangaben';
+$string['uiattributionnoassociated'] = 'Kein zugeordneter Hinweis gefunden';
+$string['uiattributionnotext'] = 'Für dieses Bild wurde kein eindeutig zugeordnetes sichtbares Textumfeld erkannt. Urheber-, Lizenz- und Quellenangaben konnten daher nicht automatisch ausgewertet werden.';
+$string['uiattributionunassessed'] = 'Nicht ermittelt';
+$string['uiattributiondisabled'] = 'LLM-Auswertung deaktiviert.';
+$string['uiattributionstatus'] = 'Prüfstatus';
+$string['uiattributionerror'] = 'LLM-Prüfung technisch nicht möglich. Bitte Prüfung erneut ausführen.';
+
 $string['uiexternaldisclosure'] = 'Externe Kennzeichnung nicht automatisch geprüft.';
 $string['uiexternalmetadata'] = 'Externe Videoquelle; Herkunftsmetadaten nicht automatisch untersucht.';
 $string['uiexternalrecommendation'] = 'Externe Videoquelle öffnen und Herkunft sowie sichtbare KI-Kennzeichnung prüfen.';
@@ -118,9 +134,50 @@ $string['uirecommendlabel'] = 'Prüfen, ob eine passende sichtbare KI-Kennzeichn
 $string['uirecommendnotvisible'] = 'Hinweis nur in Attribut oder Kommentar gefunden. Sichtbare Kennzeichnung für Lernende prüfen.';
 $string['uirecommendother'] = 'Herkunft bei Bedarf klären; andere Herkunftsangaben schließen KI-Nutzung nicht sicher aus.';
 $string['uirecommendunknown'] = 'Herkunft manuell klären; bei bestätigter KI-Nutzung einen sichtbaren KI-Hinweis prüfen.';
+$string['uirecommendunknownconfirmed'] = 'Bei bestätigter KI-Nutzung prüfen, ob eine sichtbare KI-Kennzeichnung nötig ist.';
 $string['uirecommendverify'] = 'KI-Hinweis in der Teilnehmeransicht auf Sichtbarkeit und Richtigkeit prüfen.';
+$string['uiresultdisclosureai'] = 'Ein dem Bild zugeordneter KI-Hinweis wurde erkannt.';
+$string['uiresultdisclosureattribution'] = 'Eine dem Bild zugeordnete Angabe zu Urheberschaft, Lizenz, Quelle oder Rechten wurde erkannt. Ein ausdrücklicher KI-Hinweis wurde nicht erkannt; die KI-Herkunft bleibt ungeklärt.';
+$string['uiresultlabel'] = 'Ergebnis der Kennzeichnungsprüfung';
+$string['uiresultsuccess'] = 'Eine dem Bild zugeordnete Kennzeichnungsangabe wurde erkannt.';
+$string['uiverificationlabel'] = 'Grenze der Prüfung';
+$string['uiverificationnote'] = 'Die tatsächliche Herkunft und Richtigkeit der Angaben wurden nicht unabhängig bestätigt. Die Sichtbarkeitsprüfung berücksichtigt unterstützte HTML-Regeln, aber keine vollständige Teilnehmeransicht.';
 $string['videoerror'] = 'Die Video-Kennzeichnungsprüfung konnte nicht abgeschlossen werden.';
 $string['videohintattribute'] = 'KI-Hinweis in einem Videoattribut gefunden. Sichtbare Kennzeichnung nicht bestätigt.';
 $string['videohintfound'] = 'KI-Hinweis in zugehöriger Videobeschriftung gefunden. Sichtbarkeit im Kurs prüfen.';
 $string['videoneedsreview'] = 'Keine unterstützte KI-Kennzeichnung beim Video gefunden. Manuelle Prüfung empfohlen.';
 $string['videonotlinked'] = 'Videoreferenz im HTML nicht gefunden. Kennzeichnung nicht bewertet.';
+$string['exifremoverwarning'] = 'In diesem Moodle ist der EXIF-Remover aktiviert. Beim Hochladen von Bildern können dadurch bestimmte Metadaten entfernt werden. Auswirkung auf das Prüfergebnis: Wenn der Course Checker keine Herkunftsmetadaten findet, können diese bereits in der Originaldatei gefehlt haben oder bei der Verarbeitung entfernt worden sein. Das bedeutet nicht automatisch, dass das Bild ohne KI erstellt wurde. Welche Daten entfernt werden, hängt von den Einstellungen ab. Prüfen Sie bei unklaren Ergebnissen die Originaldatei und die sichtbare Kennzeichnung.';
+$string['htmlindeterminate'] = 'Die KI-Kennzeichnung konnte nicht abschließend geprüft werden (KI-Dienst nicht verfügbar oder Ergebnis unklar). Ein fehlender Hinweis wurde nicht nachgewiesen. Bitte die vorhandene Kennzeichnung manuell prüfen.';
+$string['uiexifnoticetitle'] = 'EXIF-Remover ist aktiviert';
+$string['uiexifnoticeintro'] = 'In dieser Moodle-Installation ist die automatische Entfernung bestimmter Bild-Metadaten aktiviert.';
+$string['uiexifnoticeimpactlabel'] = 'Auswirkung auf die Medienprüfung';
+$string['uiexifnoticeimpact'] = 'Wenn der Course Checker keine Herkunftsmetadaten findet, könnten diese bereits in der Originaldatei gefehlt haben oder bei der Verarbeitung entfernt worden sein. Das bedeutet nicht, dass das Bild ohne KI erstellt wurde.';
+$string['uiexifnoticeactionlabel'] = 'Empfehlung';
+$string['uiexifnoticeaction'] = 'Prüfen Sie bei unklaren Ergebnissen die Originaldatei und die sichtbare Kennzeichnung des Bildes.';
+$string['uiexifnoticenote'] = 'Welche Daten entfernt werden, hängt von den Moodle-Einstellungen ab. Bereits gespeicherte Bilder werden durch das bloße Aktivieren des EXIF-Removers nicht automatisch verändert.';
+
+$string['verifyexternalsources'] = 'Externe Bildquellen überprüfen';
+$string['verifyexternalsources_desc'] = 'Prüft zugeordnete externe Bildquellen durch einen begrenzten Webseitenabruf und Bildvergleich. Standardmäßig deaktiviert. Alle eindeutig zugeordneten Quellenkandidaten werden berücksichtigt. Die Bildähnlichkeit bestätigt weder Urheberschaft noch Lizenz.';
+
+$string['uiexternalsourcelabel'] = 'Externe Bildquelle';
+$string['uiexternalsourceidentical'] = 'Externe Bilddatei bytegenau identisch; Urheber und Lizenz extern nicht bestätigt.';
+$string['uiexternalsourcesimilarity'] = 'Externer Bildvergleich: {$a} % Ähnlichkeitswert. Kein Urheber- oder Lizenznachweis.';
+$string['uiexternalsourcecomparisonunknown'] = 'Externer Bildvergleich ohne verwertbaren Wert.';
+$string['uiexternalsourceunavailable'] = 'Externe Bildquelle nicht eindeutig überprüfbar.';
+
+$string['uiexternalauthor'] = 'Urheber – externer Abgleich';
+$string['uiexternallicense'] = 'Lizenz – externer Abgleich';
+$string['uiexternalstatus_supported'] = 'Bildbezogene Quellenangabe stimmt überein (kein rechtlicher Nachweis).';
+$string['uiexternalstatus_contradicted'] = 'Bildbezogene Quellenangabe widerspricht der Moodle-Angabe.';
+$string['uiexternalstatus_unverifiable'] = 'Nicht überprüfbar: keine eindeutige Übereinstimmung feststellbar.';
+
+$string['uiexternalmoodletext'] = 'Verglichene Moodle-Angabe';
+$string['uiexternalcaptiontext'] = 'Externe Bildunterschrift';
+$string['uiexternalsourceurl'] = 'Untersuchte Quellseite';
+
+$string['uivisibilitylabel'] = 'Sichtbarkeit';
+$string['uivisibilityvisible'] = 'Medienangabe sichtbar.';
+$string['uivisibilityunconfirmed'] = 'Nicht bestätigt – weitere Prüfung erforderlich.';
+$string['uiemptydisclosure'] = '';
+$string['uirecommendbriefunknown'] = 'Herkunft des Mediums bei der verantwortlichen Person klären.';

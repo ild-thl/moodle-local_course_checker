@@ -28,6 +28,7 @@ namespace coursechecker_aidisclosure;
  * AI disclosure checker for media-related text.
  */
 class disclosure_checker {
+    private bool $aiassessmentindeterminate = false;
         /**
          * Inspect an H5P activity intro for an explicit video AI disclosure.
          *
@@ -389,6 +390,7 @@ class disclosure_checker {
         string $html,
         string $expectedsource
     ): array {
+        $this->aiassessmentindeterminate = false;
         $previous = libxml_use_internal_errors(true);
 
         try {
@@ -415,6 +417,11 @@ class disclosure_checker {
                     continue;
                 }
 
+                // Skip statically hidden images.
+                if ($this->is_statically_hidden($image)) {
+                    continue;
+                }
+
                 // Look for a caption belonging to this image.
                 $parent = $image->parentNode;
 
@@ -431,8 +438,13 @@ class disclosure_checker {
                             if (
                                 $parent->getElementsByTagName('img')->length === 1 &&
                                     $parent->getElementsByTagName('video')->length === 0 &&
-                                    $this->has_media_disclosure($caption->textContent, 'img') &&
-                                    !$this->is_course_cover_reference($caption->textContent)
+                                    $this->has_media_disclosure(
+                                        $this->get_statically_visible_text($caption),
+                                        'img'
+                                    ) &&
+                                    !$this->is_course_cover_reference(
+                                        $this->get_statically_visible_text($caption)
+                                    )
                             ) {
                                 return [
                                     'status' => 'hint_found',
@@ -475,10 +487,13 @@ class disclosure_checker {
                 }
 
                 return [
-                    'status' => 'needs_review',
-                    'message' => 'Kein KI-Hinweis in den unterstützten '
-                        . 'Bildinformationen gefunden. '
-                        . 'Manuelle Prüfung empfohlen.',
+                    'status' => $this->aiassessmentindeterminate
+                        ? 'indeterminate' : 'needs_review',
+                    'message' => $this->aiassessmentindeterminate
+                        ? 'Die KI-Prüfung war nicht abschliessend moeglich.'
+                        : 'Kein KI-Hinweis in den unterstützten '
+                            . 'Bildinformationen gefunden. '
+                            . 'Manuelle Prüfung empfohlen.',
                 ];
             }
 
@@ -827,7 +842,11 @@ class disclosure_checker {
      * @return bool Whether a declaration was found.
      */
     private function has_ai_disclosure(string $text): bool {
-        return $this->ai_disclosure_state($text) === true;
+        $state = $this->ai_disclosure_state($text);
+        if ($state === null) {
+            $this->aiassessmentindeterminate = true;
+        }
+        return $state === true;
     }
 
     /**
@@ -930,6 +949,455 @@ class disclosure_checker {
     }
 
     /**
+     * Extract text structurally associated with one inline HTML image.
+     *
+     * This is only a candidate label, not proof of learner visibility.
+     * Ambiguous image occurrences are not assigned attribution.
+     *
+     * @param string $html HTML containing the image.
+     * @param string $expectedsource Expected image source.
+     * @return string|null Associated text or null.
+     */
+    /**
+     * Extract links belonging to one unambiguously associated image context.
+     *
+     * @param string $html HTML containing the image.
+     * @param string $expectedsource Expected image source.
+     * @return array Associated links and their tentative types.
+     */
+    public function get_associated_image_links(
+        string $html,
+        string $expectedsource
+    ): array {
+        if (trim($html) === '' || $expectedsource === '') {
+            return [];
+        }
+
+        // Reuse the existing association as a prerequisite.
+        $associatedtext = $this->get_associated_image_text(
+            $html,
+            $expectedsource
+        );
+        if ($associatedtext === null) {
+            return [];
+        }
+
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        try {
+            if (!$dom->loadHTML(
+                '<?xml encoding="UTF-8"?>' . $html,
+                LIBXML_NONET
+            )) {
+                return [];
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        $matches = [];
+        foreach ($dom->getElementsByTagName('img') as $image) {
+            if (rawurldecode($image->getAttribute('src'))
+                === rawurldecode($expectedsource)) {
+                $matches[] = $image;
+            }
+        }
+
+        if (count($matches) !== 1 ||
+            $this->is_statically_hidden($matches[0])) {
+            return [];
+        }
+
+        $image = $matches[0];
+        $candidatecontexts = [];
+
+        // Figure captions.
+        for ($node = $image->parentNode;
+             $node instanceof \DOMElement;
+             $node = $node->parentNode) {
+            if (strtolower($node->tagName) === 'figure') {
+                if ($node->getElementsByTagName('img')->length !== 1 ||
+                    $node->getElementsByTagName('video')->length !== 0) {
+                    return [];
+                }
+                $captions = $node->getElementsByTagName('figcaption');
+                if ($captions->length === 1) {
+                    $candidatecontexts[] = $captions->item(0);
+                }
+                break;
+            }
+        }
+
+        // Single-image profile cards.
+        for ($node = $image->parentNode;
+             $node instanceof \DOMElement;
+             $node = $node->parentNode) {
+            if (preg_match(
+                '~(?:^|\s)card(?:\s|$)~',
+                $node->getAttribute('class')
+            )) {
+                if ($node->getElementsByTagName('img')->length !== 1 ||
+                    $node->getElementsByTagName('video')->length !== 0) {
+                    return [];
+                }
+                foreach ($node->getElementsByTagName('div') as $child) {
+                    if (preg_match(
+                        '~(?:^|\s)card-body(?:\s|$)~',
+                        $child->getAttribute('class')
+                    )) {
+                        $candidatecontexts[] = $child;
+                    }
+                }
+                break;
+            }
+        }
+
+        // Same paragraph or directly following credit paragraph.
+        $container = $image;
+        $parent = $image->parentNode;
+        if ($parent instanceof \DOMElement &&
+            in_array(strtolower($parent->tagName),
+                ['p', 'div', 'figure'], true)) {
+            if ($parent->getElementsByTagName('img')->length +
+                $parent->getElementsByTagName('video')->length !== 1) {
+                return [];
+            }
+            $container = $parent;
+            if (strtolower($parent->tagName) === 'p') {
+                $candidatecontexts[] = $parent;
+            }
+        }
+
+        $next = $container->nextSibling;
+        while ($next !== null &&
+               !($next instanceof \DOMElement)) {
+            if ($next instanceof \DOMText &&
+                trim($next->textContent) !== '') {
+                $next = null;
+                break;
+            }
+            $next = $next->nextSibling;
+        }
+
+        // Support one empty spacer paragraph.
+        if ($next instanceof \DOMElement &&
+            strtolower($next->tagName) === 'p' &&
+            trim($this->get_statically_visible_text($next)) === '' &&
+            $next->getElementsByTagName('img')->length === 0 &&
+            $next->getElementsByTagName('video')->length === 0 &&
+            $next->getElementsByTagName('a')->length === 0) {
+            $next = $next->nextSibling;
+            while ($next !== null &&
+                   !($next instanceof \DOMElement)) {
+                if ($next instanceof \DOMText &&
+                    trim($next->textContent) !== '') {
+                    $next = null;
+                    break;
+                }
+                $next = $next->nextSibling;
+            }
+        }
+
+        if ($next instanceof \DOMElement &&
+            in_array(strtolower($next->tagName),
+                ['p', 'figcaption'], true) &&
+            $next->getElementsByTagName('img')->length === 0 &&
+            $next->getElementsByTagName('video')->length === 0) {
+            $candidatecontexts[] = $next;
+        }
+
+        // Never select links by matching text across the full document.
+        $context = null;
+        $normalize = static function(string $value): string {
+            return trim(preg_replace('~\s+~u', ' ', $value) ?? '');
+        };
+
+        foreach ($candidatecontexts as $candidate) {
+            if (!($candidate instanceof \DOMElement) ||
+                $this->is_statically_hidden($candidate)) {
+                continue;
+            }
+
+            $text = $normalize(
+                $this->get_statically_visible_text($candidate)
+            );
+
+            if ($text === $normalize($associatedtext)) {
+                if ($context !== null && !$context->isSameNode($candidate)) {
+                    return [];
+                }
+                $context = $candidate;
+            }
+        }
+
+        if ($context === null) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($context->getElementsByTagName('a') as $anchor) {
+            if ($this->is_statically_hidden($anchor)) {
+                continue;
+            }
+
+            $url = trim($anchor->getAttribute('href'));
+            $text = $normalize(
+                $this->get_statically_visible_text($anchor)
+            );
+
+            if ($url === '' || $text === '') {
+                continue;
+            }
+
+            $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                continue;
+            }
+
+            $host = strtolower((string)parse_url($url, PHP_URL_HOST));
+            if ($host === '') {
+                continue;
+            }
+
+            $islicense = preg_match(
+                '~(?:^|\.)creativecommons\.org$~i',
+                $host
+            ) && str_starts_with(
+                strtolower((string)parse_url($url, PHP_URL_PATH)),
+                '/licenses/'
+            );
+
+            $sourcecontext = preg_match(
+                '~(?:verwendete|folgende|abgebildete)\s+' .
+                '(?:Grafik|Bild|Foto|Abbildung)\b~iu',
+                $text === $associatedtext ? '' : $associatedtext
+            );
+
+            // Prefer a link naming the exact quoted image title.
+            // A linked organisation name alone is not an image source.
+            $quotedtitle = null;
+            if (preg_match(
+                '~(?:Grafik|Bild|Foto|Abbildung)\s*["„“‘’]([^"„“‘’]+)["„“‘’]~iu',
+                $associatedtext,
+                $titlematch
+            )) {
+                $quotedtitle = mb_strtolower(
+                    $normalize($titlematch[1])
+                );
+            }
+
+            $istitlelink = $quotedtitle !== null &&
+                mb_strtolower($text) === $quotedtitle;
+
+            $type = $islicense ? 'license'
+                : ($sourcecontext &&
+                   ($quotedtitle === null || $istitlelink) &&
+                   !preg_match('~^https?://~i', $text)
+                    ? 'source_candidate' : 'unclear');
+
+            $result[] = [
+                'url' => $url,
+                'text' => $text,
+                'type' => $type,
+            ];
+        }
+
+        return $result;
+    }
+
+    public function get_associated_image_text(string $html, string $expectedsource): ?string {
+        if (trim($html) === '' || $expectedsource === '') {
+            return null;
+        }
+
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+
+        try {
+            if (!$dom->loadHTML('<?xml encoding="UTF-8"?>' . $html, LIBXML_NONET)) {
+                return null;
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        $matches = [];
+        foreach ($dom->getElementsByTagName('img') as $image) {
+            if (rawurldecode($image->getAttribute('src')) === rawurldecode($expectedsource)) {
+                $matches[] = $image;
+            }
+        }
+
+        if (count($matches) !== 1) {
+            return null;
+        }
+
+        $image = $matches[0];
+        if ($this->is_statically_hidden($image)) {
+            return null;
+        }
+
+        $clean = function (\DOMNode $node, int $maxchars = 500): ?string {
+            $text = trim(preg_replace('~\s+~u', ' ',
+                $this->get_statically_visible_text($node)) ?? '');
+            return $text !== '' && mb_strlen($text, 'UTF-8') <= $maxchars ? $text : null;
+        };
+
+        // Prefer a caption inside a figure containing just this image.
+        $ancestor = $image->parentNode;
+        while ($ancestor instanceof \DOMElement) {
+            if (strtolower($ancestor->tagName) === 'figure') {
+                if (
+                    $ancestor->getElementsByTagName('img')->length !== 1 ||
+                    $ancestor->getElementsByTagName('video')->length !== 0
+                ) {
+                    return null;
+                }
+
+                $captions = $ancestor->getElementsByTagName('figcaption');
+                if ($captions->length === 1) {
+                    return $clean($captions->item(0));
+                }
+
+                break;
+            }
+            $ancestor = $ancestor->parentNode;
+        }
+
+        // AIDISCLOSURE_CARD_CONTEXT_V1.
+        // Match only the nearest HTML card containing exactly one image.
+        // Never associate a neighbouring profile card with this image.
+        $card = $image->parentNode;
+        while ($card instanceof \DOMElement) {
+            if (preg_match('~(?:^|\\s)card(?:\\s|$)~', $card->getAttribute('class')) === 1) {
+                if (
+                    $card->getElementsByTagName('img')->length !== 1 ||
+                    $card->getElementsByTagName('video')->length !== 0
+                ) {
+                    return null;
+                }
+
+                $body = null;
+                foreach ($card->getElementsByTagName('div') as $candidate) {
+                    if (
+                        preg_match(
+                            '~(?:^|\\s)card-body(?:\\s|$)~',
+                            $candidate->getAttribute('class')
+                        ) === 1
+                    ) {
+                        if ($body !== null) {
+                            return null;
+                        }
+                        $body = $candidate;
+                    }
+                }
+
+                return $body instanceof \DOMElement ? $clean($body, 2000) : null;
+            }
+
+            $card = $card->parentNode;
+        }
+
+        $container = $image;
+        $parent = $image->parentNode;
+
+        if ($parent instanceof \DOMElement) {
+            $tag = strtolower($parent->tagName);
+            if (in_array($tag, ['p', 'div', 'figure'], true)) {
+                $count = $parent->getElementsByTagName('img')->length
+                    + $parent->getElementsByTagName('video')->length;
+
+                if ($count !== 1) {
+                    return null;
+                }
+
+                if ($tag === 'p') {
+                    $text = $clean($parent);
+                    if ($text !== null) {
+                        return $text;
+                    }
+                }
+
+                $container = $parent;
+            }
+        }
+
+        // Accept only the immediately following text-only paragraph.
+        $next = $container->nextSibling;
+        while ($next !== null && !($next instanceof \DOMElement)) {
+            if ($next instanceof \DOMText && trim($next->textContent) !== '') {
+                return null;
+            }
+            $next = $next->nextSibling;
+        }
+
+        // AIDISCLOSURE_SINGLE_SPACER_CREDIT_V1.
+        // Skip at most one purely empty paragraph before a media credit.
+        $skippedspacer = false;
+
+        if ($next instanceof \DOMElement &&
+                strtolower($next->tagName) === 'p') {
+            $empty = true;
+
+            foreach ($next->childNodes as $child) {
+                if ($child instanceof \DOMText) {
+                    if (preg_match('~[^\s\x{00A0}]~u', $child->textContent)) {
+                        $empty = false;
+                        break;
+                    }
+                } else if (!($child instanceof \DOMElement &&
+                        strtolower($child->tagName) === 'br')) {
+                    $empty = false;
+                    break;
+                }
+            }
+
+            if ($empty) {
+                $skippedspacer = true;
+                $next = $next->nextSibling;
+
+                while ($next !== null && !($next instanceof \DOMElement)) {
+                    if ($next instanceof \DOMText &&
+                            preg_match('~[^\s\x{00A0}]~u', $next->textContent)) {
+                        return null;
+                    }
+                    $next = $next->nextSibling;
+                }
+            }
+        }
+
+        if (!($next instanceof \DOMElement)) {
+            return null;
+        }
+
+        if (!in_array(strtolower($next->tagName), ['p', 'figcaption'], true)) {
+            return null;
+        }
+
+        if (
+            $next->getElementsByTagName('img')->length > 0 ||
+            $next->getElementsByTagName('video')->length > 0
+        ) {
+            return null;
+        }
+
+        $text = $clean($next);
+
+        if ($skippedspacer) {
+            if ($text === null || !preg_match(
+                '~^(?:Lizenz(?:hinweis)?|Bild(?:nachweis|quelle|rechte)|Foto(?:nachweis)?|Quelle|Urheber(?:in)?|Copyright)\s*:~iu',
+                $text
+            )) {
+                return null;
+            }
+        }
+
+        return $text;
+    }
+
+    /**
      * Check only the immediate visible text belonging to one HTML medium.
      *
      * Accepts text in an enclosing single-media paragraph or the very next
@@ -939,6 +1407,9 @@ class disclosure_checker {
      * @return bool Whether a neighbouring declaration is present.
      */
     private function has_adjacent_visible_hint(\DOMElement $media): bool {
+        if ($this->is_statically_hidden($media)) {
+            return false;
+        }
         $container = $media;
         $parent = $media->parentNode;
         if ($parent instanceof \DOMElement) {
@@ -983,7 +1454,7 @@ class disclosure_checker {
                         }
                     }
 
-                    $adjacenttext .= ' ' . $sibling->textContent;
+                    $adjacenttext .= ' ' . $this->get_statically_visible_text($sibling);
 
                     // Avoid treating a long paragraph as a caption.
                     if (strlen($adjacenttext) > 500) {
@@ -999,8 +1470,8 @@ class disclosure_checker {
                 // Text directly beside the media in the same paragraph.
                 if (
                     $parenttag === 'p' &&
-                    $this->has_media_disclosure($parent->textContent, strtolower($media->tagName)) &&
-                    !$this->is_course_cover_reference($parent->textContent)
+                    $this->has_media_disclosure($this->get_statically_visible_text($parent), strtolower($media->tagName)) &&
+                    !$this->is_course_cover_reference($this->get_statically_visible_text($parent))
                 ) {
                     return true;
                 }
@@ -1010,7 +1481,7 @@ class disclosure_checker {
         // Only the immediately following element may serve as a label.
         $next = $container->nextSibling;
         while ($next !== null && !($next instanceof \DOMElement)) {
-            if ($next instanceof \DOMText && trim($next->textContent) !== '') {
+            if ($next instanceof \DOMText && trim($this->get_statically_visible_text($next)) !== '') {
                 return false;
             }
             $next = $next->nextSibling;
@@ -1024,7 +1495,87 @@ class disclosure_checker {
         if ($next->getElementsByTagName('img')->length || $next->getElementsByTagName('video')->length) {
             return false;
         }
-        return $this->has_media_disclosure($next->textContent, strtolower($media->tagName))
-            && !$this->is_course_cover_reference($next->textContent);
+        return $this->has_media_disclosure($this->get_statically_visible_text($next), strtolower($media->tagName))
+            && !$this->is_course_cover_reference($this->get_statically_visible_text($next));
     }
+
+    /**
+     * Check whether a node is hidden by directly detectable HTML rules.
+     *
+     * External stylesheets are not evaluated.
+     *
+     * @param \DOMNode $node Node to inspect.
+     * @return bool
+     */
+    private function is_statically_hidden(\DOMNode $node): bool {
+        for ($current = $node; $current !== null; $current = $current->parentNode) {
+            if (!($current instanceof \DOMElement)) {
+                continue;
+            }
+
+            if (
+                $current->hasAttribute('hidden') ||
+                strtolower(trim($current->getAttribute('aria-hidden'))) === 'true'
+            ) {
+                return true;
+            }
+
+            $tag = strtolower($current->tagName);
+            if (in_array($tag, ['script', 'style', 'template', 'noscript'], true)) {
+                return true;
+            }
+
+            foreach (explode(';', $current->getAttribute('style')) as $rule) {
+                if (!preg_match(
+                    '~^\s*(display|visibility)\s*:\s*(.*?)\s*$~i',
+                    $rule,
+                    $matches
+                )) {
+                    continue;
+                }
+
+                $property = strtolower($matches[1]);
+                $value = strtolower(trim(
+                    preg_replace('~\s*!important\s*$~i', '', $matches[2])
+                ));
+
+                if (
+                    ($property === 'display' && $value === 'none') ||
+                    ($property === 'visibility' &&
+                        in_array($value, ['hidden', 'collapse'], true))
+                ) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Extract text while excluding statically hidden elements.
+     *
+     * @param \DOMNode $node Node to inspect.
+     * @return string
+     */
+    private function get_statically_visible_text(\DOMNode $node): string {
+        if ($this->is_statically_hidden($node)) {
+            return '';
+        }
+
+        if ($node instanceof \DOMText) {
+            return (string)$node->textContent;
+        }
+
+        $parts = [];
+        foreach ($node->childNodes as $child) {
+            $part = $this->get_statically_visible_text($child);
+            if (trim($part) !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        return implode(' ', $parts);
+    }
+
 }

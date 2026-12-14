@@ -93,6 +93,18 @@ class checker implements check_plugin_interface {
             return;
         }
 
+        // Warn once per course check if Moodle's EXIF remover is enabled.
+        // This does not change individual media assessment statuses.
+        $exifremoverservice = new \core_files\redactor\services\exifremover_service();
+
+        if ($exifremoverservice->is_enabled()) {
+            $check->add_warning(
+                get_string('pluginname', self::COMPONENT),
+                '',
+                get_string('exifremoverwarning', self::COMPONENT) . "\n[[COURSECHECKER_AIDISCLOSURE_EXIF_NOTICE_V1]]"
+            );
+        }
+
         $statuskeys = [
             'declared_ai' => 'metadeclaredai',
             'declared_other' => 'metadeclaredother',
@@ -104,6 +116,9 @@ class checker implements check_plugin_interface {
             'disabled' => 'metadisabled',
             'missing' => 'metamissing',
         ];
+
+        // Reuse verification results for identical image/source pairs.
+        $externalverificationcache = [];
 
         foreach ($media as $item) {
             $result = null;
@@ -250,6 +265,7 @@ class checker implements check_plugin_interface {
                         'hint_found' => 'htmlhintfound',
                         'hint_in_attribute' => 'htmlhintattribute',
                         'needs_review' => 'htmlneedsreview',
+                        'indeterminate' => 'htmlindeterminate',
                         'not_linked' => 'htmlnotlinked',
                         'error' => 'htmlerror',
                     ];
@@ -317,6 +333,7 @@ class checker implements check_plugin_interface {
                     'hint_found' => 'htmlhintfound',
                     'hint_in_attribute' => 'htmlhintattribute',
                     'needs_review' => 'htmlneedsreview',
+                        'indeterminate' => 'htmlindeterminate',
                     'not_linked' => 'htmlnotlinked',
                     'error' => 'htmlerror',
                 ];
@@ -406,13 +423,398 @@ class checker implements check_plugin_interface {
                 'confirmation' => $confirmation,
                 'locationrefs' => $this->location_references_for_ui($course, $item),
             ];
+            // Inspect author, licence and source declarations associated
+            // with this exact inline image, independently of AI disclosure.
+            $hasrecognizedattribution = false;
+            $hasexternalconflict = false;
+            $associatedhtml = '';
+            $associatedsource = '';
+            $associatedtext = null;
+
+            if (str_starts_with((string)$item['mimetype'], 'image/')) {
+                // Show one explanation when no associated image text exists.
+                $display['attribution'] = [
+                    'title' => get_string('uiattributionothertitle', self::COMPONENT),
+                    'entries' => [
+                        [
+                            'label' => get_string('uiattributionstatus', self::COMPONENT),
+                            'state' => get_string('uiattributionnotext', self::COMPONENT),
+                        ],
+                    ],
+                ];
+
+                $associatedhtml = '';
+                $associatedsource = '';
+
+                if (
+                    array_key_exists('contenthtml', $item) &&
+                    !empty($item['contentsource'])
+                ) {
+                    $associatedhtml = (string)$item['contenthtml'];
+                    $associatedsource = (string)$item['contentsource'];
+                } else if ($item['filearea'] === 'summary') {
+                    $associatedhtml = (string)$course->summary;
+                    $associatedsource = '@@PLUGINFILE@@/' . $item['filename'];
+                }
+
+                if ($associatedhtml !== '' && $associatedsource !== '') {
+                    $textchecker = new disclosure_checker();
+                    $associatedtext = $textchecker->get_associated_image_text(
+                        $associatedhtml,
+                        $associatedsource
+                    );
+
+                    if ($associatedtext !== null) {
+                        $display['attribution'] = [
+                            'title' => get_string('uiattributionothertitle', self::COMPONENT),
+                            'entries' => [
+                                [
+                                    'label' => get_string('uiattributionstatus', self::COMPONENT),
+                                    'state' => get_string('uiattributiondisabled', self::COMPONENT),
+                                ],
+                            ],
+                        ];
+                    }
+
+                    if (
+                        $associatedtext !== null &&
+                        get_config('coursechecker_aidisclosure', 'llmenabled')
+                    ) {
+                        // Reuse results for identical associated texts.
+                        static $attributioncache = [];
+                        $cachekey = hash('sha256', $associatedtext);
+
+                        if (!array_key_exists($cachekey, $attributioncache)) {
+                            $llmchecker = new llm_disclosure_checker();
+                            $attributioncache[$cachekey] =
+                                $llmchecker->check_attribution($associatedtext);
+                        }
+
+                        if (is_array($attributioncache[$cachekey])) {
+                            $attribution = $attributioncache[$cachekey];
+                            $hasrecognizedattribution = ($attribution['author'] ?? null) === true
+                                || ($attribution['license'] ?? null) === true
+                                || ($attribution['source'] ?? null) === true
+                                || ($attribution['rights_notice'] ?? null) === true;
+
+                            $labels = [
+                                'author' => 'uiattributionauthor',
+                                'license' => 'uiattributionlicense',
+                                'source' => 'uiattributionsource',
+                                'rights_notice' => 'uiattributionrightsnotice',
+                            ];
+                            $entries = [];
+
+                            foreach ($labels as $field => $labelkey) {
+                                $value = $attributioncache[$cachekey][$field] ?? null;
+
+                                if ($value === true) {
+                                    $statekey = 'uiattributionfound';
+                                } else if ($value === false) {
+                                    $statekey = 'uiattributionnotfound';
+                                } else {
+                                    $statekey = 'uiattributionunclear';
+                                }
+
+                                $entries[] = [
+                                    'label' => get_string($labelkey, self::COMPONENT),
+                                    'state' => get_string($statekey, self::COMPONENT),
+                                ];
+                            }
+
+                            $display['attribution'] = [
+                                'title' => get_string('uiattributiontitle', self::COMPONENT),
+                                'entries' => $entries,
+                            ];
+                        } else {
+                            // Preserve all four fields as undetermined on API failure.
+                            $display['attribution']['entries'][0]['state'] = get_string(
+                                'uiattributionerror',
+                                self::COMPONENT
+                            );
+                        }
+                    }
+                }
+            }
+
+            // AIDISCLOSURE_EXTERNAL_SOURCE_VERIFICATION.
+            // Independent of the AI-origin and local attribution checks.
+            if (
+                get_config(self::COMPONENT, 'verifyexternalsources') &&
+                in_array((string)$item['mimetype'], ['image/jpeg', 'image/png'], true) &&
+                !isset($item['entryname']) &&
+                !empty($associatedhtml) &&
+                !empty($associatedsource) &&
+                !empty($associatedtext)
+            ) {
+                $links = (new disclosure_checker())->get_associated_image_links(
+                    $associatedhtml,
+                    $associatedsource
+                );
+
+                $sources = [];
+                foreach ($links as $link) {
+                    if (($link['type'] ?? '') === 'source_candidate' &&
+                            !empty($link['url'])) {
+                        $sources[$link['url']] = $link['url'];
+                    }
+                }
+
+                // Do not guess if multiple source candidates exist.
+                if (count($sources) === 1) {
+                    $sourceurl = reset($sources);
+                    $storedimage = $storage->get_file_by_id((int)$item['fileid']);
+
+                    if ($storedimage && !$storedimage->is_directory() &&
+                            $storedimage->get_filesize() <= 2097152) {
+                        $cachekey = $storedimage->get_contenthash() . ':' .
+                            hash('sha256', $sourceurl);
+
+                        if (!array_key_exists($cachekey, $externalverificationcache)) {
+
+                            try {
+                                $externalverificationcache[$cachekey] =
+                                    (new source_verifier())->verify(
+                                        $storedimage->get_content(),
+                                        $sourceurl
+                                    );
+                            } catch (\Throwable $exception) {
+                                $externalverificationcache[$cachekey] = [
+                                    'status' => 'unavailable',
+                                ];
+                            }
+                        }
+
+                        if (isset($externalverificationcache[$cachekey])) {
+                            $verification = $externalverificationcache[$cachekey];
+                            // AIDISCLOSURE_EXTERNAL_ATTRIBUTION_COMPARISON.
+                            // Compare statements, not legal authenticity.
+                            $caption = trim((string)($verification['image_caption'] ?? ''));
+
+                            if (
+                                $caption !== '' &&
+                                $associatedtext !== null &&
+                                get_config(self::COMPONENT, 'llmenabled') &&
+                                (
+                                    ($verification['status'] ?? '') === 'identical_file' ||
+                                    (
+                                        ($verification['status'] ?? '') === 'comparison_available' &&
+                                        ($verification['image_candidate_status'] ?? '') === 'image_candidates' &&
+                                        ($verification['comparison']['status'] ?? '') === 'compared' &&
+                                        (float)($verification['comparison']['similarity'] ?? 0) >= 99.0
+                                    )
+                                )
+                            ) {
+                                $externalattribution = (
+                                    new llm_disclosure_checker()
+                                )->compare_external_attribution(
+                                    $associatedtext,
+                                    $caption
+                                );
+
+                                foreach (['author', 'license'] as $field) {
+                                    $value = $externalattribution[$field] ?? 'unverifiable';
+                                    if (in_array($value, ['contradicted', 'conflict', 'mismatch'], true)) {
+                                        $hasexternalconflict = true;
+                                    }
+
+                                    $display['attribution']['entries'][] = [
+                                        'label' => $field === 'author'
+                                            ? get_string(
+                                                'uiexternalauthor',
+                                                self::COMPONENT
+                                            )
+                                            : get_string(
+                                                'uiexternallicense',
+                                                self::COMPONENT
+                                            ),
+                                        'state' => get_string(
+                                            'uiexternalstatus_' . $value,
+                                            self::COMPONENT
+                                        ),
+                                    ];
+                                }
+
+                                // Show the exact statements used for comparison.
+                                // These are source claims, not legal evidence.
+                                $display['attribution']['entries'][] = [
+                                    'label' => get_string(
+                                        'uiexternalmoodletext',
+                                        self::COMPONENT
+                                    ),
+                                    'state' => mb_substr(
+                                        trim($associatedtext), 0, 500
+                                    ),
+                                ];
+
+                                $display['attribution']['entries'][] = [
+                                    'label' => get_string(
+                                        'uiexternalcaptiontext',
+                                        self::COMPONENT
+                                    ),
+                                    'state' => mb_substr($caption, 0, 500),
+                                ];
+
+
+                            }
+
+                            // Show the source page independently of LLM text comparison.
+                            if (
+                                !empty($sourceurl) &&
+                                in_array(
+                                    $verification['status'] ?? '',
+                                    ['identical_file', 'comparison_available'],
+                                    true
+                                )
+                            ) {
+                                $display['attribution']['entries'][] = [
+                                    'label' => get_string(
+                                        'uiexternalsourceurl',
+                                        self::COMPONENT
+                                    ),
+                                    'state' => mb_substr(
+                                        (string)$sourceurl, 0, 600
+                                    ),
+                                    'externalsourcehref' => (
+                                        filter_var($sourceurl, FILTER_VALIDATE_URL) &&
+                                        in_array(
+                                            strtolower((string)parse_url(
+                                                $sourceurl, PHP_URL_SCHEME
+                                            )),
+                                            ['http', 'https'],
+                                            true
+                                        ) &&
+                                        !empty(parse_url(
+                                            $sourceurl, PHP_URL_HOST
+                                        )) &&
+                                        parse_url($sourceurl, PHP_URL_USER) === null &&
+                                        parse_url($sourceurl, PHP_URL_PASS) === null
+                                    ) ? $sourceurl : '',
+                                ];
+                            }
+
+                            $verificationstatus = $verification['status'] ?? 'unavailable';
+
+                            if ($verificationstatus === 'identical_file') {
+                                $state = get_string('uiexternalsourceidentical', self::COMPONENT);
+                            } else if ($verificationstatus === 'comparison_available') {
+                                $similarity = $verification['comparison']['similarity'] ?? null;
+                                $state = is_numeric($similarity)
+                                    ? get_string(
+                                        'uiexternalsourcesimilarity',
+                                        self::COMPONENT,
+                                        number_format((float)$similarity, 3, ',', '')
+                                    )
+                                    : get_string(
+                                        'uiexternalsourcecomparisonunknown',
+                                        self::COMPONENT
+                                    );
+                            } else {
+                                $state = get_string('uiexternalsourceunavailable', self::COMPONENT);
+                            }
+
+                            $display['attribution']['entries'][] = [
+                                'label' => get_string('uiexternalsourcelabel', self::COMPONENT),
+                                'state' => $state,
+                            ];
+                        }
+                    }
+                }
+            }
+
+            // Provisional success for images with associated HTML labels.
+            // Learner visibility and legal compliance remain unverified.
+            $hashtmlcontext = $item['filearea'] === 'summary'
+                || (
+                    !empty($item['contenthtml'])
+                    && !empty($item['contentsource'])
+                    && !in_array(
+                        $disclosurestatusforui,
+                        ['error', 'not_linked', 'hint_in_attribute', 'hint_in_activity_intro'],
+                        true
+                    )
+                );
+
+            $iseligiblehtmlimage = $hashtmlcontext
+                && str_starts_with((string)$item['mimetype'], 'image/');
+
+            $hasaihint = $disclosurestatusforui === 'hint_found';
+
+            // A declared AI origin needs an AI disclosure.
+            // A non-AI declaration must not contradict an AI disclosure.
+            $isconflicting = ($status === 'declared_ai' && !$hasaihint)
+                || ($status === 'declared_other' && $hasaihint);
+
+            $islabelledsummaryimage = $iseligiblehtmlimage
+                && !$isconflicting
+                && !in_array(
+                    $disclosurestatusforui,
+                    ['hint_in_attribute', 'hint_in_activity_intro'],
+                    true
+                )
+                && ($hasaihint || $hasrecognizedattribution)
+                && !$hasexternalconflict;
+
+            // Present a successful label check without claiming that the
+            // provenance, legal validity or learner visibility was verified.
+            if ($islabelledsummaryimage) {
+                $display['disclosure'] = get_string(
+                    $hasaihint ? 'uiresultdisclosureai' : 'uiemptydisclosure',
+                    self::COMPONENT
+                );
+                $display['labelrecommendation'] = '';
+                $display['recommendation'] = '';
+                $display['labelconfirmation'] = get_string(
+                    'uiverificationlabel',
+                    self::COMPONENT
+                );
+                $display['confirmation'] = '';
+            } else if (
+                !in_array($status, ['declared_ai', 'declared_other'], true)
+                && !$hasaihint
+                && $disclosurestatusforui !== 'error'
+            ) {
+                $display['recommendation'] = get_string(
+                    'uirecommendbriefunknown',
+                    self::COMPONENT
+                );
+                $display['confirmation'] = '';
+            }
+
+            // Static HTML visibility, not a full learner-browser test.
+            if ($iseligiblehtmlimage) {
+                $display['attribution']['entries'][] = [
+                    'label' => get_string(
+                        'uivisibilitylabel',
+                        self::COMPONENT
+                    ),
+                    'state' => get_string(
+                        (
+                            $disclosurestatusforui === 'hint_found' ||
+                            ($associatedtext !== null && $hasrecognizedattribution)
+                        )
+                            ? 'uivisibilityvisible'
+                            : 'uivisibilityunconfirmed',
+                        self::COMPONENT
+                    ),
+                ];
+            }
+
             $message = $this->append_ui_data($message, $display);
 
-            $check->add_warning(
-                get_string('pluginname', self::COMPONENT),
-                '',
-                $message
-            );
+            if ($islabelledsummaryimage) {
+                $check->add_successful(
+                    get_string('pluginname', self::COMPONENT),
+                    '',
+                    $message
+                );
+            } else {
+                $check->add_warning(
+                    get_string('pluginname', self::COMPONENT),
+                    '',
+                    $message
+                );
+            }
         }
 
         // Report external H5P videos separately.
@@ -669,6 +1071,35 @@ class checker implements check_plugin_interface {
      * @return string Report message with bounded JSON payload.
      */
     private function append_ui_data(string $message, array $display): string {
+        // Keep all relevant guidance in one recommendation section.
+        // Do not remove the origin confirmation decision.
+        $confirmation = trim((string)($display['confirmation'] ?? ''));
+        $islimitnote = ($display['labelconfirmation'] ?? '')
+            === get_string('uiverificationlabel', self::COMPONENT);
+
+        if ($confirmation !== '' && !$islimitnote) {
+            $recommendation = trim((string)($display['recommendation'] ?? ''));
+
+            // Avoid repeating "clarify origin" when a confirmation
+            // request already provides the concrete action.
+            $unknown = get_string('uirecommendunknown', self::COMPONENT);
+            if (str_starts_with($recommendation, $unknown)) {
+                $recommendation = get_string(
+                    'uirecommendunknownconfirmed',
+                    self::COMPONENT
+                ) . substr($recommendation, strlen($unknown));
+            }
+
+            if (!str_contains($recommendation, $confirmation)) {
+                $display['recommendation'] = trim(
+                    $recommendation . ' ' . $confirmation
+                );
+            } else {
+                $display['recommendation'] = $recommendation;
+            }
+            $display['confirmation'] = '';
+        }
+
         $display += [
             'labelmedium' => get_string('uilabelmedium', self::COMPONENT),
             'labellocation' => get_string('uilabellocation', self::COMPONENT),

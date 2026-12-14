@@ -66,7 +66,7 @@ $string['mediawithdisclosure'] = 'Media: {$a->filename} (type: {$a->mimetype}, a
 $string['mediawithmetadata'] = 'Media: {$a->filename} (type: {$a->mimetype}, area: {$a->filearea}). Metadata: {$a->status} Disclosure in course content has not yet been checked.';
 $string['metadatapreservationnotice'] = 'Metadata inspection notice (EXIF remover)';
 $string['metadatapreservationnotice_desc'] = '<p><strong>Important: take action before uploading.</strong> In the tested Moodle environment, the enabled EXIF remover removed EXIF, IPTC, XMP and C2PA information relevant to AI provenance checks from the test files used.</p><p>To retain provenance metadata, Moodle administrators must adjust or disable the relevant metadata cleaning <strong>before uploading</strong> the affected media. Alternatively, inspect the unmodified original file outside the metadata-stripping upload process. <strong>Disabling the remover after upload does not restore metadata already removed.</strong> For previously stripped media, inspect the unmodified original or, with administrator approval, upload it again from the original.</p><p>Any such change must be approved by administrators with data protection in mind. This checker neither disables the EXIF remover nor changes media files. Missing provenance metadata neither proves nor rules out AI use. Removing EXIF alone does not necessarily remove IPTC or C2PA data.</p>';
-$string['metadeclaredai'] = 'AI provenance declared, not verified.';
+$string['metadeclaredai'] = 'AI origin indicated.';
 $string['metadeclaredother'] = 'Other origin type declared (not verified).';
 $string['metadisabled'] = 'Metadata inspection is disabled.';
 $string['metaerror'] = 'Metadata could not be read reliably.';
@@ -82,13 +82,29 @@ $string['notimplemented'] = 'AI media disclosure checking has not been implement
 $string['originconfirmationconflict'] = 'Clarify conflicting provenance statements and AI disclosures with the responsible person.';
 $string['originconfirmationdeclaredai'] = 'Verify the reported AI provenance with the responsible person; ask which tool was used and how the media was created or edited.';
 $string['originconfirmationrequest'] = 'Clarify the origin with the responsible person: Was AI used to create or edit the media? If so, ask which tool was used and how the media was edited.';
-$string['pluginname'] = 'AI media disclosure';
+$string['pluginname'] = 'Media labelling';
 
 
 
 $string['uiapplicabilityai'] = 'Legal note: Have any applicable legal AI-disclosure obligations assessed.';
 $string['uiapplicabilityhint'] = 'Legal note: Have any applicable legal AI-disclosure obligations assessed.';
 $string['uiapplicabilityunknown'] = 'Legal note: Once origin is clarified, have any applicable disclosure obligations assessed.';
+$string['uiattributionauthor'] = 'Creator attribution';
+$string['uiattributionfound'] = 'Found';
+$string['uiattributionlicense'] = 'Licence statement';
+$string['uiattributionnotfound'] = 'Not detected';
+$string['uiattributionrightsnotice'] = 'Rights notice';
+$string['uiattributionsource'] = 'Source attribution';
+$string['uiattributiontitle'] = 'Additional media information (LLM assessment)';
+$string['uiattributionunclear'] = 'Unclear';
+$string['uiattributionothertitle'] = 'Additional media information';
+$string['uiattributionnoassociated'] = 'No associated notice found';
+$string['uiattributionnotext'] = 'No visible text context could be reliably associated with this image. Author, licence and source statements therefore could not be assessed automatically.';
+$string['uiattributionunassessed'] = 'Undetermined';
+$string['uiattributiondisabled'] = 'LLM assessment disabled.';
+$string['uiattributionstatus'] = 'Assessment status';
+$string['uiattributionerror'] = 'LLM assessment unavailable. Please run the check again.';
+
 $string['uiexternaldisclosure'] = 'External disclosure not automatically checked.';
 $string['uiexternalmetadata'] = 'External video; provenance metadata not automatically inspected.';
 $string['uiexternalrecommendation'] = 'Open the external video and check its origin and visible AI notice.';
@@ -118,9 +134,50 @@ $string['uirecommendlabel'] = 'Check whether an appropriate visible AI notice is
 $string['uirecommendnotvisible'] = 'Notice found only in an attribute or comment. Check for a visible notice for learners.';
 $string['uirecommendother'] = 'Clarify origin if needed; another provenance declaration does not reliably rule out AI use.';
 $string['uirecommendunknown'] = 'Clarify origin manually; if AI use is confirmed, check whether a visible notice is needed.';
+$string['uirecommendunknownconfirmed'] = 'If AI use is confirmed, check whether a visible AI notice is needed.';
 $string['uirecommendverify'] = 'Check that the AI notice is visible and accurate in the learner view.';
+$string['uiresultdisclosureai'] = 'An AI disclosure associated with this image was detected.';
+$string['uiresultdisclosureattribution'] = 'An author, licence, source or rights statement associated with this image was detected. No explicit AI disclosure was detected; AI provenance remains unresolved.';
+$string['uiresultlabel'] = 'Disclosure check result';
+$string['uiresultsuccess'] = 'A disclosure statement associated with this image was detected.';
+$string['uiverificationlabel'] = 'Limitations of this check';
+$string['uiverificationnote'] = 'The actual origin and accuracy of the statements have not been independently confirmed. Visibility checks cover supported HTML rules, not the complete learner view.';
 $string['videoerror'] = 'Video disclosure inspection could not be completed.';
 $string['videohintattribute'] = 'AI hint found in a video attribute. Visible disclosure not confirmed.';
 $string['videohintfound'] = 'AI hint found in the associated video caption. Verify visibility in the course.';
 $string['videoneedsreview'] = 'No supported AI disclosure found for the video. Manual review recommended.';
 $string['videonotlinked'] = 'Video reference not found in HTML. Disclosure not assessed.';
+$string['exifremoverwarning'] = 'The EXIF remover is enabled in this Moodle installation. Certain metadata may be removed when images are uploaded. Impact on the check result: If the Course Checker finds no provenance metadata, it may have been absent from the original file or removed during processing. This does not automatically mean the image was created without AI. Which metadata is removed depends on the configuration. For unclear results, check the original file and visible disclosure.';
+$string['htmlindeterminate'] = 'The AI disclosure assessment could not be completed (AI service unavailable or inconclusive result). A missing disclosure has not been established. Please check the disclosure manually.';
+$string['uiexifnoticetitle'] = 'EXIF remover is enabled';
+$string['uiexifnoticeintro'] = 'Automatic removal of certain image metadata is enabled in this Moodle installation.';
+$string['uiexifnoticeimpactlabel'] = 'Impact on media checks';
+$string['uiexifnoticeimpact'] = 'If the Course Checker finds no provenance metadata, it may have been absent from the original file or removed during processing. This does not prove that AI was not used.';
+$string['uiexifnoticeactionlabel'] = 'Recommendation';
+$string['uiexifnoticeaction'] = 'For unclear results, check the original file and the visible disclosure.';
+$string['uiexifnoticenote'] = 'The metadata removed depends on Moodle settings. Enabling the EXIF remover alone does not automatically change images already stored.';
+
+$string['verifyexternalsources'] = 'Verify external image sources';
+$string['verifyexternalsources_desc'] = 'Checks associated external image sources using limited webpage requests and image comparison. Disabled by default. All unambiguously associated source candidates are considered. Image similarity does not verify authorship or licensing.';
+
+$string['uiexternalsourcelabel'] = 'External image source';
+$string['uiexternalsourceidentical'] = 'External image file is byte-identical; authorship and licence are not externally verified.';
+$string['uiexternalsourcesimilarity'] = 'External image comparison: {$a}% similarity score. Not proof of authorship or licence.';
+$string['uiexternalsourcecomparisonunknown'] = 'External image comparison returned no usable value.';
+$string['uiexternalsourceunavailable'] = 'External image source could not be verified conclusively.';
+
+$string['uiexternalauthor'] = 'Author – external comparison';
+$string['uiexternallicense'] = 'Licence – external comparison';
+$string['uiexternalstatus_supported'] = 'Image-specific source statement agrees (not legal proof).';
+$string['uiexternalstatus_contradicted'] = 'Image-specific source statement contradicts the Moodle statement.';
+$string['uiexternalstatus_unverifiable'] = 'Unverifiable: no clear agreement can be established.';
+
+$string['uiexternalmoodletext'] = 'Compared Moodle statement';
+$string['uiexternalcaptiontext'] = 'External image caption';
+$string['uiexternalsourceurl'] = 'Examined source page';
+
+$string['uivisibilitylabel'] = 'Visibility';
+$string['uivisibilityvisible'] = 'Media disclosure visible.';
+$string['uivisibilityunconfirmed'] = 'Not confirmed – further review required.';
+$string['uiemptydisclosure'] = '';
+$string['uirecommendbriefunknown'] = 'Clarify the origin of the media with the responsible person.';
