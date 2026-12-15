@@ -44,7 +44,11 @@ class database_manager {
      * @return array The list of planned adhoc tasks.
      * @throws dml_exception
      */
-    public static function planned_adhoc_tasks(string $classname, int $courseid, string $component = 'local_course_checker'): array {
+    public static function planned_adhoc_tasks(
+        string $classname,
+        int $courseid,
+        string $component = 'local_course_checker'
+    ): array {
         global $DB;
 
         $sql = "SELECT * FROM {task_adhoc}

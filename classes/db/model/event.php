@@ -19,6 +19,7 @@ namespace local_course_checker\db\model;
 use coding_exception;
 use core\event\base;
 use core\persistent;
+
 /**
  * Persistent model for storing course-related event logs from the checker.
  *

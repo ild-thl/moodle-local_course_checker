@@ -25,14 +25,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Blocks check';
-$string['pluginname_help'] = 'This plugin compares the enabled blocks in a course against a reference course to ensure consistent block layout. It checks for missing or mismatched blocks and helps maintain a standardized course structure across the platform.';
-$string['privacy:metadata'] = 'The blocks check does not store any personal data. The check results are stored in the course checker plugin.';
-
+$string['blocks_activity'] = 'Block "{$a->name}"';
+$string['blocks_comparison'] = '(Reference course: "{$a->valuereference}" | Current course: "{$a->valuecurrent}")';
+$string['blocks_error'] = 'The block is present by mistake or is missing in the current course.';
 $string['blocks_setting'] = 'Enabled blocks';
 $string['blocks_setting_help'] =
         'Define the allowed blocks (must be enabled in <a href="{$a}" target="_blank">Manage blocks</a>) to be checked.';
-$string['blocks_comparison'] = '(Reference course: "{$a->valuereference}" | Current course: "{$a->valuecurrent}")';
 $string['blocks_success'] = 'The block is correctly inserted in the current course';
-$string['blocks_error'] = 'The block is present by mistake or is missing in the current course.';
-$string['blocks_activity'] = 'Block "{$a->name}"';
+$string['pluginname'] = 'Blocks check';
+$string['pluginname_help'] = 'This plugin compares the enabled blocks in a course against a reference course to ensure consistent block layout. It checks for missing or mismatched blocks and helps maintain a standardized course structure across the platform.';
+$string['privacy:metadata'] = 'The blocks check does not store any personal data. The check results are stored in the course checker plugin.';

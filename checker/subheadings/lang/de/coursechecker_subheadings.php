@@ -29,12 +29,10 @@ $string['pluginname'] = 'Label-Untertitel Überprüfung';
 $string['pluginname_help'] = 'Der Subheading Checker prüft, ob alle Label-Ressourcen in einem Kurs einheitliche Formatierungsstandards einhalten.';
 $string['privacy:metadata'] = 'Das Plugin „Label-Untertitel Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
 
-// String specific for the subheadings checker.
-$string['subheadings_wrongfirsthtmltag'] = 'Das erste HTML-Tag ist kein {$a->htmltag}.';
-$string['subheadings_iconmissing'] = 'Das Icon fehlt im ersten HTML-Tag.';
 $string['subheadings_generalerror'] = 'Es gab ein Problem bei der Ausführung dieser Prüfung.';
-$string['subheadings_success'] = 'Dieses Label hat eine passende Untertitel und ein Icon.';
+$string['subheadings_iconmissing'] = 'Das Icon fehlt im ersten HTML-Tag.';
 $string['subheadings_labelignored'] = 'Dieses Label wird aufgrund der Whitelist in der Plugin-Konfiguration ignoriert.';
-
 $string['subheadings_setting_whitelist'] = 'Whitelist für Untertitel';
 $string['subheadings_setting_whitelist_help'] = 'Bitte fügen Sie eine Zeichenfolge pro Zeile hinzu. Beispiel: "Liebe(r) Modulentwickler".';
+$string['subheadings_success'] = 'Dieses Label hat eine passende Untertitel und ein Icon.';
+$string['subheadings_wrongfirsthtmltag'] = 'Das erste HTML-Tag ist kein {$a->htmltag}.';

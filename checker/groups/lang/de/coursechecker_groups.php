@@ -25,14 +25,12 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['groups_activity'] = 'Aktivität "{$a->name}"';
+$string['groups_deactivated'] = 'Die Einstellung für die Gruppenabgabe ist deaktiviert.';
+$string['groups_idmissing'] = 'Die Gruppenabgabe ist aktiv, aber es wurde keine Gruppierung festgelegt.';
+$string['groups_lessthantwogroups'] = 'Für die aktive Gruppierung wurden weniger als 2 Gruppen eingerichtet.';
+$string['groups_missing'] = 'Die Gruppierung wurde nicht korrekt eingerichtet.';
+$string['groups_success'] = 'Die Einstellung für die Gruppenabgabe ist korrekt definiert.';
 $string['pluginname'] = 'Gruppenabgabe Überprüfung';
 $string['pluginname_help'] = 'Dieses Plugin überprüft die Aufgabenaktivitäten in einem Kurs, um die korrekte Konfiguration der Gruppenübermittlung sicherzustellen. Es überprüft, ob der Gruppenmodus korrekt eingestellt ist, eine gültige Gruppierung zugewiesen ist und ob die Gruppierung mindestens zwei Gruppen enthält.';
 $string['privacy:metadata'] = 'Das Plugin „Gruppenabgabe Überprüfung“ speichert keine personenbezogenen Daten. Die Prüfergebnisse werden im Haupt-Plugin „Course Checker“ gespeichert.';
-
-// String specific for the group checker.
-$string['groups_deactivated'] = 'Die Einstellung für die Gruppenabgabe ist deaktiviert.';
-$string['groups_idmissing'] = 'Die Gruppenabgabe ist aktiv, aber es wurde keine Gruppierung festgelegt.';
-$string['groups_missing'] = 'Die Gruppierung wurde nicht korrekt eingerichtet.';
-$string['groups_lessthantwogroups'] = 'Für die aktive Gruppierung wurden weniger als 2 Gruppen eingerichtet.';
-$string['groups_success'] = 'Die Einstellung für die Gruppenabgabe ist korrekt definiert.';
-$string['groups_activity'] = 'Aktivität "{$a->name}"';

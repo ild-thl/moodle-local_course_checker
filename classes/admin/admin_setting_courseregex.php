@@ -49,7 +49,14 @@ class admin_setting_courseregex extends admin_setting_regex {
      * @param int|null $size The size of the input field (optional).
      * @throws coding_exception
      */
-    public function __construct($name, $visiblename = null, $description = null, $defaultsetting = '', $paramtype = PARAM_RAW, $size = null) {
+    public function __construct(
+        $name,
+        $visiblename = null,
+        $description = null,
+        $defaultsetting = '',
+        $paramtype = PARAM_RAW,
+        $size = null
+    ) {
         // Provide default values if $visiblename or $description are not set.
         $visiblename = $visiblename ?? get_string('admin_setting_coursesregex', 'local_course_checker');
         $description = $description ?? get_string('admin_setting_coursesregex_help', 'local_course_checker');

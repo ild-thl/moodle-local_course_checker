@@ -74,7 +74,8 @@ class admin_setting_linklist extends admin_setting_configtextarea {
      */
     protected function is_valid_url(string $url): bool {
         return (1 ===
-            preg_match("/^(https?:\/\/)?(((localhost)|(([a-z\d](-*[a-z\d])*\.)+[a-z]{1,}))|(\d{1,3}(\.\d{1,3}){3}))(:\d{1,5})?(\/[^\s]*)?$/i", $url)
+            preg_match("/^(https?:\/\/)?(((localhost)|(([a-z\d](-*[a-z\d])*\.)+[a-z]{1,}))|" .
+                "(\d{1,3}(\.\d{1,3}){3}))(:\d{1,5})?(\/[^\s]*)?$/i", $url)
         );
     }
 }

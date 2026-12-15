@@ -25,15 +25,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
-$string['pluginname'] = 'Active dates check';
-$string['pluginname_help'] = 'This plugin checks whether a course has both a start date and an end date defined. It is designed to be part of a course quality assurance workflow, ensuring that all courses have clearly set temporal boundaries.';
-$string['privacy:metadata'] = 'The active dates check does not store any personal data. The check results are stored in the course checker plugin.';
-// String specific for the activedates checker.
-$string['activedates_setting_modules'] = 'Enabled modules';
-$string['activedates_setting_modules_help'] =
-    'Define the allowed modules (must be enabled in <a href="{$a}" target="_blank">Manage activities</a>) to be checked for active dates.';
 $string['activedates_noactivedates'] = 'There shouldn\'t be enabled dates in the "activity completion" section.';
 $string['activedates_noactivedatesinactivity'] =
     'There shouldn\'t be enabled dates in the {$a->modtype} activity, look for the following fields: {$a->adateissetin}';
+$string['activedates_setting_modules'] = 'Enabled modules';
+$string['activedates_setting_modules_help'] =
+    'Define the allowed modules (must be enabled in <a href="{$a}" target="_blank">Manage activities</a>) to be checked for active dates.';
 $string['activedates_success'] = 'The {$a} activity is configured correctly';
+$string['pluginname'] = 'Active dates check';
+$string['pluginname_help'] = 'This plugin checks whether a course has both a start date and an end date defined. It is designed to be part of a course quality assurance workflow, ensuring that all courses have clearly set temporal boundaries.';
+$string['privacy:metadata'] = 'The active dates check does not store any personal data. The check results are stored in the course checker plugin.';

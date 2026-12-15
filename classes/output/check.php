@@ -78,7 +78,6 @@ class check implements renderable, templatable {
      */
     public function export_for_template(renderer_base $output): stdClass {
         // ToDo: Search for avaiable settings, check permissions and then display settings link.
-        // ('settings_link' => (new moodle_url('/admin/settings.php',['section' => 'coursechecker_' . $this->check->get('check_name') . '_settings']))->out(false),).
 
         $data = [
             'status' => $this->check->get('status'),
@@ -89,6 +88,7 @@ class check implements renderable, templatable {
             'result' => $this->renderedresults,
             'check_is_running' => $this->inprogress,
         ];
+
         if (!$this->inprogress) {
             $data['action_url'] = new moodle_url('/local/course_checker/action.php');
             $data['courseid'] = $this->courseid;

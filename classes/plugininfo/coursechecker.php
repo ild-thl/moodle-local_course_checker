@@ -25,8 +25,6 @@
 
 namespace local_course_checker\plugininfo;
 
-defined('MOODLE_INTERNAL') || die();
-
 use coding_exception;
 use core\plugininfo\base;
 use core_plugin_manager;

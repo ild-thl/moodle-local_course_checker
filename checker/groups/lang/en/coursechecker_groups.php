@@ -25,14 +25,12 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['groups_activity'] = 'Activity "{$a->name}"';
+$string['groups_deactivated'] = 'Group submission setting is deactivated';
+$string['groups_idmissing'] = 'Group submission is active, but no grouping is set';
+$string['groups_lessthantwogroups'] = 'Less than 2 groups have been set up for the active grouping';
+$string['groups_missing'] = 'Grouping has not been set up correctly';
+$string['groups_success'] = 'Group submission setting is well defined';
 $string['pluginname'] = 'Group submission check';
 $string['pluginname_help'] = 'This plugin checks assignment activities in a course to ensure correct group submission configuration. It verifies that group mode is properly set, a valid grouping is assigned, and that the grouping contains at least two groups.';
 $string['privacy:metadata'] = 'The group submission check does not store any personal data. The check results are stored in the course checker plugin.';
-
-// String specific for the group checker.
-$string['groups_deactivated'] = 'Group submission setting is deactivated';
-$string['groups_idmissing'] = 'Group submission is active, but no grouping is set';
-$string['groups_missing'] = 'Grouping has not been set up correctly';
-$string['groups_lessthantwogroups'] = 'Less than 2 groups have been set up for the active grouping';
-$string['groups_success'] = 'Group submission setting is well defined';
-$string['groups_activity'] = 'Activity "{$a->name}"';
